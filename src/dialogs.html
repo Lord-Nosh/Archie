@@ -1,0 +1,39 @@
+<dialog id="wizard" aria-labelledby="setupTitle">
+  <section class="panel">
+    <div class="row apart"><h2 id="setupTitle">Plan my room</h2><button data-dismiss>Close</button></div>
+    <p>Use this example as a starting point. Codex interprets your walkthrough and builds your custom planner.</p>
+    <div class="step">
+      <h3>1. Get the planner</h3>
+      <p>Save a copy in a new folder. Add a slow video of your room or photos from opposite corners.</p>
+      <button id="getFile">Download Archie.html</button>
+      <details>
+        <summary>Optional · Make a photo sheet from a video</summary>
+        <p>Archie samples eight frames on this device. Review them before sharing. This page does not upload the clip or generate a model from it.</p>
+        <input id="clip" type="file" accept="video/*" aria-label="Choose a local walkthrough">
+        <div id="filmOutput" role="status"></div>
+      </details>
+    </div>
+    <div class="step">
+      <h3>2. Tell Codex about your room</h3>
+      <label for="brief">Optional measurements and priorities</label>
+      <textarea id="brief" rows="2" maxlength="2000" placeholder="My bed is 150 cm wide. Keep the TV near my PC and leave space to exercise."></textarea>
+      <details><summary>Preview the prompt</summary><textarea id="promptText" rows="6" aria-label="Full prompt" readonly></textarea></details>
+    </div>
+    <div class="step">
+      <h3>3. Open the folder in Codex</h3>
+      <p>Paste the prompt into a new chat. Check estimated sizes before moving anything. Keep personal footage out of public repositories.</p>
+      <div class="row"><button id="copy" class="primary">Copy prompt</button><button id="getPrompt">Save prompt</button><span id="copied" role="status"></span></div>
+    </div>
+  </section>
+</dialog>
+<dialog id="exports" aria-labelledby="exportTitle">
+  <section class="panel">
+    <div class="row apart"><h2 id="exportTitle">Export layouts</h2><button data-dismiss>Close</button></div>
+    <p>All exports use your current edits. Only the HTML file can be reopened for editing.</p>
+    <button class="choice" id="getHTML">Offline planner <small>HTML · all four editable layouts</small></button>
+    <button class="choice" id="getPNG">Side-by-side comparison <small>PNG · three plans and views from bed</small></button>
+    <button class="choice" id="getPDF">Print or save PDF <small>Five pages · choose Save as PDF in the print dialog</small></button>
+    <p id="exportProgress" role="status"></p>
+  </section>
+</dialog>
+<iframe title="Printable layout guide" id="report" aria-hidden="true" tabindex="-1"></iframe>

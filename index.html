@@ -1,0 +1,1175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--
+MIT License
+
+Copyright (c) 2026 Lord-Nosh and Archie contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Archie · Try three room layouts in 3D</title>
+<meta name="description" content="Plan a bedroom with a draggable floor plan and 3D views. Compare furniture layouts offline or bring your own walkthrough to Codex.">
+<meta name="theme-color" content="#faf8f2">
+<meta property="og:title" content="Archie · Try three room layouts in 3D">
+<meta property="og:description" content="Compare floor plans, check the view from bed, and turn your room video into a custom planner with Codex.">
+<meta property="og:image" content="https://lord-nosh.github.io/Archie/examples/cover.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='9' fill='%23155e52'/%3E%3Cpath stroke='%23faf8f2' stroke-width='3' fill='none' d='M26 36H8V8H36V36M8 23H17V14H8M25 8V18H36'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box} :root{--bg:#f3f0e9;--paper:#faf8f2;--ink:#233930;--muted:#59665f;--rule:#d8d6ca;--teal:#156861;--rust:#a44922;--pale:#e5eee8;font:15px/1.5 'Segoe UI',Arial,sans-serif;color:var(--ink);background:var(--bg)}
+body,h1,h2,h3,p,ol,figure{margin:0}button,select,input{font:inherit;color:inherit;max-width:100%;accent-color:var(--teal)}button,select,input[type=number]{border:1px solid var(--rule);border-radius:7px;background:var(--paper);min-height:40px;padding:7px 13px}button,select{cursor:pointer}button{font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;font-size:14px}button:disabled{opacity:.42;cursor:default}button:hover:not(:disabled){background:#e6e7df}button:focus-visible,input:focus-visible,select:focus-visible,#board:focus-visible{outline:3px solid #c36c31;outline-offset:3px}.primary,.primary:hover:not(:disabled){background:var(--ink);color:white;border-color:var(--ink)}.primary:hover:not(:disabled){background:var(--teal)}button svg{width:17px;height:17px;flex-shrink:0}small,.muted{font-size:13px;color:var(--muted)}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.apart{justify-content:space-between}main{max-width:1530px;margin:0 auto;padding:24px clamp(14px,3.5vw,60px) 32px}
+h1,h2{font:normal 36px/1.12 Georgia,serif;letter-spacing:-.035em}h2{font-size:clamp(29px,2.5vw,40px)}.brand{gap:14px}.brand svg{width:43px;height:43px}header{padding-bottom:19px}.brand small{display:block;margin-top:4px}.tabs{gap:0;border-bottom:1px solid #bbbfb5;margin-bottom:20px;flex-wrap:nowrap}.tabs button{background:none;border:0;border-radius:0;border-bottom:3px solid transparent;font-size:16px;padding:10px 22px;gap:11px;color:var(--muted)}.tabs button:first-child{padding-left:5px}.tabs button:last-child{margin-left:auto}.tabs i{font-style:normal;font-size:12px;font-weight:650;letter-spacing:.06em;color:var(--rust)}.tabs [aria-pressed=true]{color:var(--teal);border-color:var(--teal)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,28%,400px);gap:clamp(18px,2.5vw,44px);align-items:start}.sheet{min-width:0;background:var(--paper);border:1px solid var(--rule);border-radius:13px;overflow:hidden}.views{border-bottom:1px solid var(--rule);justify-content:center;gap:4px;padding:10px}.views button,.light{border:1px solid transparent;background:none}.views button[aria-pressed=true]{background:var(--pale);color:#10594f;border-color:#c4dacf}.views button{padding:7px 11px;min-height:37px}
+#board{width:100%;overflow:auto;position:relative;scrollbar-width:thin;overscroll-behavior:contain}#plot{position:relative;margin:auto}#plot>svg{display:block;width:100%;height:100%;user-select:none}#plot canvas{width:100%;height:100%;display:block}.drag{cursor:grab;touch-action:none}.drag:active{cursor:grabbing}.drag:hover{stroke:#126b65;stroke-width:1.7;stroke-dasharray:4 2}
+#tools{min-height:56px;justify-content:space-between;gap:9px;padding:9px 18px;border-top:1px solid var(--rule);font-size:13px}
+#tools button{min-width:37px;min-height:36px;padding:5px 10px}.dash{display:inline-block;width:21px;border-top:3px dashed var(--teal);vertical-align:middle;margin-right:5px}.dash.sofa{border-color:#ad531c}
+#edit{padding:12px 16px;border-top:1px solid var(--rule);background:#fffdf8}.editrow{flex-wrap:wrap;gap:8px}#edit button,#edit select{min-height:38px;padding:6px 10px;font-size:14px}#edit label{font-size:13px}#edit input{padding:5px 8px;width:75px;min-height:36px}#edit .muted{margin-top:6px}#status:not(:empty){padding:12px 17px;background:#ffeadf;color:#8a2a18;font-weight:600;font-size:14px}#status.good:not(:empty){color:var(--teal);background:var(--pale)}
+aside{padding:9px 0 0}.eyebrow{color:var(--rust);font-weight:700;letter-spacing:.09em;font-size:11.5px;text-transform:uppercase;line-height:1.5;margin-bottom:9px}.summary{margin-top:12px;color:#384a40;font-size:15px;line-height:1.55}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0 22px;border-block:1px solid #c9cdc1;padding:14px 0 16px}.metrics b{display:block;font:normal 27px/1.4 Georgia,serif;color:var(--teal);white-space:nowrap}.metrics small{display:block;font-size:12.5px}
+h3{font-size:16px;font-weight:650}ol{padding:0;counter-reset:steps}li{list-style:none;padding-left:33px;position:relative;margin:13px 0;font-size:14.5px}li:before{counter-increment:steps;content:counter(steps);position:absolute;top:1px;left:0;width:22px;line-height:22px;border-radius:50%;text-align:center;font-size:12px;font-weight:650;border:1px solid #adbaad;color:var(--teal)}
+.note{border-left:3px solid #c9885c;padding:0 0 0 15px;margin:22px 0 0;font-size:14px;color:#574332}.note b{display:block;margin-bottom:4px;color:#95461e}
+footer{margin-top:19px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px;flex-wrap:wrap}footer button{color:var(--teal);border:none;background:none;padding:0;font-size:13px}
+dialog{background:var(--paper);border:1px solid var(--rule);border-radius:14px;color:var(--ink);padding:0;width:min(680px,96%);max-height:94dvh;box-shadow:0 16px 80px #13201944}dialog::backdrop{background:#1e302870}dialog form{padding:22px}dialog h2{font-size:29px}dialog h3{margin:19px 0 8px}dialog p{font-size:14px;color:var(--muted);margin:8px 0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.grid label{font-size:13px}.grid input{display:block;width:100%;margin-top:3px;padding:6px 10px;min-height:36px}table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}td,th{padding:4px 3px;border-bottom:1px solid var(--rule)}th{font-size:12px;color:var(--muted)}td input[type=number]{min-height:35px;width:95px;padding:5px 8px}.actions{margin-top:16px;position:sticky;bottom:0;background:var(--paper);padding:12px 0 4px}.warn{font-weight:600;color:#98351f}#notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);max-width:95%;background:var(--ink);color:white;padding:10px 17px;border-radius:6px;font-size:14px;z-index:6}#notice:empty{display:none}
+@media(max-width:1120px){.layout{grid-template-columns:minmax(0,1fr) 300px}main{padding-inline:20px}.views{gap:2px}.views button{padding-inline:8px}.views button svg{display:none}.metrics small{font-size:12px}#tools{padding-inline:12px}}
+@media(max-width:905px){.layout{display:block}aside{padding-top:24px}main{max-width:810px}.views button svg{display:block}.brand h1{font-size:31px}.tabs button{padding-inline:14px}.metrics{margin:15px 0}.actions{flex-wrap:nowrap}}
+@media(max-width:640px){main{padding:14px 10px 24px}header{padding:0 4px 10px}header .row{gap:8px}header>.row:last-child{width:100%}header button{flex:1}.brand h1{font-size:28px}.brand svg{width:35px;height:35px}.tabs{margin-bottom:12px;justify-content:space-between}.tabs button,.tabs button:first-child{font-size:13px;gap:0;flex-direction:column;line-height:1.55;align-self:stretch;padding:7px 4px;justify-content:flex-end}.tabs i{font-size:11px}.tabs button:last-child{margin:0}.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:6px;gap:3px}.views button{min-height:41px;font-size:13px;gap:6px;padding:6px 3px}.views button svg{width:15px}#tools{padding:8px;justify-content:center;gap:8px}#tools button{min-width:41px;min-height:40px}#edit{padding:10px}#edit select{flex:1;min-width:110px}#edit button,#edit select{font-size:13px;min-height:42px}#edit .muted{font-size:12px}aside,footer{padding-inline:7px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}dialog form{padding:14px}dialog button{font-size:13px;padding-inline:9px}td input[type=number]{width:68px}aside{padding-top:20px}.metrics b{font-size:23px}.metrics small{font-size:11.8px}}
+@media(max-width:360px){.tabs button,.tabs button:first-child{font-size:12px}.views button svg{display:none}#edit button{padding:6px}header button{font-size:13px}header .brand small{font-size:11px}}
+@media(max-width:640px){.editrow{gap:4px}#edit .row.apart{display:grid;grid-template-columns:1fr auto;gap:4px}#edit button,#edit select{padding-inline:6px}#edit button svg{display:none}#edit select{min-width:0;width:106px}#edit .row.apart>.row{flex-wrap:nowrap}}@media(max-width:368px){#edit .row.apart{display:flex}#edit select{width:139px}}
+[hidden]{display:none!important}
+.panel{padding:24px}
+@media(max-width:1040px){header>.row:last-child{gap:5px}header button{padding-inline:9px}}
+#report{position:fixed;width:1px;height:1px;top:0;left:0;border:none;visibility:hidden;pointer-events:none}
+#copied{color:var(--teal);font-size:14px}
+#filmOutput{margin-top:9px;font-size:14px}
+#filmOutput canvas{display:block;width:100%;margin-block:10px}
+.panel .step{border-top:1px solid var(--rule);padding:15px 0 10px;margin-top:10px}
+.panel .step h3{margin:0 0 8px;font-size:17px}
+.panel label{font-size:14px;display:block;color:var(--muted)}
+details{margin:12px 0 2px}
+summary{cursor:pointer;color:var(--teal);font-size:14px;font-weight:600}
+textarea{border:1px solid #acbbb0;background:white;font:15px/1.45 'Segoe UI',sans-serif;width:100%;resize:vertical;padding:10px;margin-top:6px;border-radius:6px;color:var(--ink)}
+.choice{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;white-space:normal;font-size:16px;padding:14px;margin-top:14px}
+.choice small{font-weight:400}
+#exports{width:min(510px,95%)}
+.repo{font-weight:600;color:var(--teal);text-decoration:none}
+.repo:hover{text-decoration:underline}
+a:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #c36c31;outline-offset:2px}
+.brand h1{font-size:40px;display:inline-block}
+.brand div{display:flex;gap:17px;align-items:center}
+#sub{font-size:14px;border-left:1px solid #c8cec3;padding-left:16px}
+.brand svg{width:39px;height:39px}
+header{padding-bottom:16px}
+.intro{font-size:13px;letter-spacing:.08em;font-weight:700;text-transform:uppercase;color:var(--rust)}
+#setup{background:#155e52;border-color:#155e52}
+#setup:hover{background:#0e493f}
+#setup span{font-size:17px}
+#details{padding-top:15px}
+.tips{display:block;margin-top:21px;text-decoration:underline;text-underline-offset:4px;cursor:pointer;color:var(--teal)}
+@media(max-width:1030px){.brand div{display:block}.brand #sub{border:0;padding:0;margin:1px 0 0}.brand h1{font-size:33px}}
+@media(max-width:730px){header>.row:last-child{width:100%;display:flex}header button{font-size:13px;padding:8px;flex-grow:1}.brand h1{font-size:32px}.panel{padding:16px}.tabs button{font-size:13px}.panel textarea{font-size:16px}}
+@media(max-width:520px){header button{font-size:12px;padding:7px 6px}header button svg,#setup span{display:none}header>.row:last-child{gap:5px}#sub{font-size:12px}.panel h2{font-size:25px}.panel{padding:14px}.panel button{white-space:normal}footer{display:flex;flex-wrap:wrap;gap:8px}}
+</style>
+</head>
+<body>
+<noscript>Enable JavaScript to use Archie.</noscript>
+<main>
+<header class="row apart">
+<div class="row brand"><svg viewBox="0 0 46 46" fill="none" stroke="#23584e" stroke-width="2.4" aria-hidden="true"><path d="M31 42H4V4H42V42M4 27H16V17H4M29 4V17H42"/><path d="M32 42V32A10 10 0 0 1 42 42" stroke="#a44922" stroke-width="1.7"/></svg><div><h1>Archie</h1><small id="sub"></small></div></div>
+<div class="row"><button id="measure">Measurements</button><button id="save">Export</button><button id="setup" class="primary">Plan my room <span aria-hidden="true">↗</span></button></div>
+</header>
+<nav class="tabs row" aria-label="Room layouts"></nav>
+<section class="layout">
+<figure class="sheet">
+<div class="row views" aria-label="Viewpoint"></div>
+<div id="board" tabindex="0" aria-label="Room view. Use the furniture menu below to select an item for keyboard editing."><div id="plot"></div></div>
+<div id="tools" class="row"></div>
+<div id="edit"></div>
+<div id="status" role="status"></div>
+</figure>
+<aside id="details"></aside>
+</section>
+<footer><span>Sample bedroom · Model dimensions are estimates. Verify the fit before moving furniture.</span><button id="info">How to use Archie</button><a class="repo" href="https://github.com/Lord-Nosh/Archie" target="_blank" rel="noopener noreferrer">Star on GitHub ↗</a></footer>
+</main>
+<dialog id="dims"><form id="sizeForm"></form></dialog>
+<dialog id="guide"><form method="dialog">
+<div class="row apart"><h2>Reading the room</h2><button>Close</button></div>
+<h3>Start at the door</h3><p>Stand at the bottom right of each plan, looking toward the AC. The wider window is on your left. The dotted line along the right wall marks the shelf above head height. The ceiling fan appears in the interior views when the camera angle allows.</p>
+<h3>Check the two viewing positions</h3><p>Teal runs from your pillow to the TV. Orange runs from the sofa to the TV. They show the direction to the screen, even if an object blocks it. Use the Bed and Sofa views to check obstructions. Bed angle means how far you turn from looking straight down the mattress.</p>
+<h3>Use what you have</h3><p>The TV stays on its existing stand and the PC stays on its desk. Seats 1 and 2 are the matching wooden armchairs. The chair by the PC is the rolling desk chair. This example treats the storage table as movable.</p>
+<h3>Adjust the fit</h3><p>Enter your real measurements in centimetres. The same sizes apply to all layouts. Drag in Floor plan, or select a piece and use the arrow keys to move it 1 cm. Hold Shift for 5 cm. R turns it. Left and Top give offsets from the inside of the walls.</p>
+<p>Red outlines flag overlaps, walls or the door swing. Check walking space, drawers, wardrobe doors, curtain access, socket positions and cable reach in person. The 3D views simplify heights, materials and screen sizes.</p>
+<h3>Keep a version</h3><p>Edits stay on this page while it is open. Export → Offline planner downloads a new, self-contained HTML file with all four arrangements. Reset plan restores just the active arrangement using your entered dimensions.</p>
+</form></dialog>
+<div id="notice" role="status"></div>
+<dialog id="wizard" aria-labelledby="setupTitle">
+  <section class="panel">
+    <div class="row apart"><h2 id="setupTitle">Plan my room</h2><button data-dismiss>Close</button></div>
+    <p>Use this example as a starting point. Codex interprets your walkthrough and builds your custom planner.</p>
+    <div class="step">
+      <h3>1. Get the planner</h3>
+      <p>Save a copy in a new folder. Add a slow video of your room or photos from opposite corners.</p>
+      <button id="getFile">Download Archie.html</button>
+      <details>
+        <summary>Optional · Make a photo sheet from a video</summary>
+        <p>Archie samples eight frames on this device. Review them before sharing. This page does not upload the clip or generate a model from it.</p>
+        <input id="clip" type="file" accept="video/*" aria-label="Choose a local walkthrough">
+        <div id="filmOutput" role="status"></div>
+      </details>
+    </div>
+    <div class="step">
+      <h3>2. Tell Codex about your room</h3>
+      <label for="brief">Optional measurements and priorities</label>
+      <textarea id="brief" rows="2" maxlength="2000" placeholder="My bed is 150 cm wide. Keep the TV near my PC and leave space to exercise."></textarea>
+      <details><summary>Preview the prompt</summary><textarea id="promptText" rows="6" aria-label="Full prompt" readonly></textarea></details>
+    </div>
+    <div class="step">
+      <h3>3. Open the folder in Codex</h3>
+      <p>Paste the prompt into a new chat. Check estimated sizes before moving anything. Keep personal footage out of public repositories.</p>
+      <div class="row"><button id="copy" class="primary">Copy prompt</button><button id="getPrompt">Save prompt</button><span id="copied" role="status"></span></div>
+    </div>
+  </section>
+</dialog>
+<dialog id="exports" aria-labelledby="exportTitle">
+  <section class="panel">
+    <div class="row apart"><h2 id="exportTitle">Export layouts</h2><button data-dismiss>Close</button></div>
+    <p>All exports use your current edits. Only the HTML file can be reopened for editing.</p>
+    <button class="choice" id="getHTML">Offline planner <small>HTML · all four editable layouts</small></button>
+    <button class="choice" id="getPNG">Side-by-side comparison <small>PNG · three plans and views from bed</small></button>
+    <button class="choice" id="getPDF">Print or save PDF <small>Five pages · choose Save as PDF in the print dialog</small></button>
+    <p id="exportProgress" role="status"></p>
+  </section>
+</dialog>
+<iframe title="Printable layout guide" id="report" aria-hidden="true" tabindex="-1"></iframe>
+<script type="application/json" id="saved">null</script>
+<script>
+const basePrompt="Build my own version of Archie using my room walkthrough or photos. I want three ways to rearrange what I own, plus a reconstruction of the current room. Work in a new local output folder. Keep the original template and footage intact. Do not publish or push my room, images or results.\n\n1. Inspect the entire walkthrough. If you only have a frame sheet, use its numbered views and describe any blind spots. Identify repeated objects across frames so each piece appears once. Trace walls, corners, door positions and swings, windows, built-ins and visible sockets. Keep fixed features in place. If you cannot see the footage or images, ask me for a file or photos from opposite corners.\n2. Use my measurements where available. Otherwise estimate from familiar objects, mark the assumptions and keep dimensions editable. Describe uncertainty, particularly around blind corners and clearance. Never treat a visual estimate as a site measurement.\n3. Use my priorities below if supplied. For a bedroom with a desk and TV, compare a clear view from bed, a shared view from seating and a separate workstation. Keep TV and PC close when possible. For other rooms, choose three useful competing goals based on what you see. Reuse the actual furniture. Explain any compromises.\n4. Adapt the supplied Archie.html or index.html and its printing tools, or build a self-contained equivalent if no template is available. Replace the example inventory, room geometry, positions, labels, notes and camera views in both 2D and 3D. Use one consistent scale in all layouts. Include a labeled plan, a rotatable cutaway and realistic eye-level views from the entrance and main places people sit, work or sleep. Include relevant sightlines and distances. Keep drag, turn, resize, undo, reset, collision warnings and offline save working.\n5. Check the door swing, walking space, chair pullback, cupboard access, glare and cable reach. Inspect the modeled views for occlusion, including chair backs and footboards. Correct problems or flag constraints that need a measurement. Verify the page on desktop and mobile and reopen a saved copy.\n6. Deliver Room planner.html, Room layouts.png with the three plans side by side, and a printable Room layouts.pdf with a comparison, a page per option and a final current-room inventory with dimensions. Render and inspect the files. Show the comparison, link the outputs, recommend one arrangement, explain the move order and list what I should measure first.";
+const printStyle="@page{size:A4 landscape;margin:0}\n*{box-sizing:border-box}body{margin:0;padding:0;background:#faf8f2;color:#223b33;font:20px/1.46 \"Segoe UI\",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}\nh1,h2,h3,p{margin:0}h1,h2{font:normal 54px/1.09 Georgia;letter-spacing:-1.8px}h2{font-size:37px;letter-spacing:-.85px}h3{font-size:20px}.page{position:relative;width:1485px;height:1050px;background:#faf8f2;break-after:page;padding:40px 54px 34px}.page:last-child{break-after:auto}\nbody{zoom:.753}.page header{padding-top:0}.page footer{margin:0}.page .flex{display:flex;align-items:center;justify-content:space-between;gap:16px}header{border-bottom:1.4px solid #bbc6ba;padding:0 0 23px;margin-bottom:26px;align-items:flex-end!important}\n.cap,.kicker{font-size:15px;letter-spacing:1.9px;font-weight:700;text-transform:uppercase;color:#a14d26;margin-bottom:7px}.kicker{color:#14635b}\n.legend{font-size:18px;gap:24px;padding-bottom:4px}.legend span:before{display:inline-block;width:34px;border-top:3px dashed #187671;vertical-align:middle;margin-right:10px;content:''}.legend span+span:before{border-color:#ad531c}\n.columns{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}.columns>article{min-width:0}.columns h2{font-size:36px;letter-spacing:-1px}.num{font:500 20px \"Segoe UI\";letter-spacing:.02em;margin-right:11px;color:#a14d26;vertical-align:5px}\nsvg{display:block;width:100%}img{width:100%;display:block}.columns svg{margin:20px auto 7px}.columns .caption{font-size:16px;color:#455c54;margin:0 0 9px;font-weight:600}.columns img{border-radius:4px}.columns .pitch{font-size:19.5px;color:#32463d;line-height:1.4;margin:15px 1px 0}.columns b{color:#175e54}.small{font-size:17.5px;color:#4b5d53}.sub{font-size:18px;margin-top:9px;color:#465a52}\nfooter{position:absolute;left:54px;bottom:29px;right:54px;border-top:1px solid #bbc6ba;padding-top:15px;font-size:16.5px;color:#4b5d53}.index{font-size:16px;font-weight:650;color:#18655f;white-space:nowrap}\n.detail{display:grid;grid-template-columns:710px 1fr;gap:48px}.detail .left svg{margin-top:-4px}.side{min-width:0}.angle{font-size:19.5px;font-weight:500;color:#14635b}.detail .header{margin-bottom:10px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pair img{border-radius:4px}.pair .cap{font-size:14px;letter-spacing:1.1px;margin:0 0 6px}.pair .small{font-size:16px;margin-top:6px}.iso{width:100%;height:386px;object-fit:cover;margin:-12px 0 7px}\nol{list-style:none;margin:0;padding:0;counter-reset:line}li{position:relative;margin:9px 0;padding-left:35px;line-height:1.38;font-size:19px;color:#293f35}li:before{position:absolute;left:0;top:1px;counter-increment:line;content:counter(line);font-size:16px;width:24px;border-radius:50%;line-height:24px;text-align:center;color:#176155;border:1.3px solid #a6b9a7}\n.focus{border-left:4px solid #c4835d;padding:0 0 0 17px;margin-top:21px;line-height:1.45;font-size:19px}.focus b{display:block;font-size:18px;margin-bottom:4px;color:#98451f}.detailshead{margin-bottom:19px}.inven{display:grid;grid-template-columns:690px auto;gap:56px}.inven table{width:100%;border-collapse:collapse;margin-top:12px}th,td{padding:8px 1px;border-bottom:1px solid #d5d6c8;text-align:left;font-size:18.5px}th{font-size:16px;font-weight:600;color:#4a6356}td:last-child,th:last-child{text-align:right}.inven p{font-size:19px;margin:10px 0}.inven .focus{font-size:18px}.inven h3{margin-top:13px}.inven svg{margin-bottom:9px}.tag{color:#17685d;font-weight:600}.righttop{max-width:600px;text-align:right}";
+// src/example.js
+const original={
+  "w": 500,
+  "d": 370,
+  "door": 90,
+  "inset": 15,
+  "wa": 236,
+  "ww": 110,
+  "sa": 95,
+  "sw": 140,
+  "ac": 86,
+  "loft": 46,
+  "eye": 118,
+  "tvHeight": 85,
+  "foot": 65
+};
+const inventory={
+  "bed": [
+    "Bed",
+    150,
+    205
+  ],
+  "tv": [
+    "TV + stand",
+    100,
+    35
+  ],
+  "pc": [
+    "PC desk",
+    125,
+    60
+  ],
+  "roll": [
+    "Desk chair",
+    64,
+    64
+  ],
+  "sofa": [
+    "Sofa",
+    150,
+    75
+  ],
+  "a": [
+    "Armchair 1",
+    64,
+    70
+  ],
+  "b": [
+    "Armchair 2",
+    64,
+    70
+  ],
+  "robe": [
+    "Wardrobe",
+    90,
+    60
+  ],
+  "table": [
+    "Storage table",
+    155,
+    47
+  ],
+  "stool": [
+    "Stool",
+    34,
+    34
+  ]
+};
+const ideas=[
+  {
+    "tab": "Bed first",
+    "title": "TV opposite the bed",
+    "lead": "Best for watching in bed",
+    "summary": "The screen faces the center of the bed. The desk sits alongside the TV and the middle of the room stays open.",
+    "moves": [
+      "Place the headboard at the back left and center the TV at the other end of the room.",
+      "Set the PC beside the TV with the wardrobe beyond the desk.",
+      "Set the sofa along the back wall. Use the stool between the armchairs."
+    ],
+    "check": "Try your usual pillow height. Confirm the lower edge of the TV clears the footboard.",
+    "coords": {
+      "bed": [
+        10,
+        10,
+        0
+      ],
+      "tv": [
+        35,
+        335,
+        2
+      ],
+      "pc": [
+        150,
+        310,
+        2
+      ],
+      "roll": [
+        184,
+        238,
+        0
+      ],
+      "robe": [
+        290,
+        310,
+        2
+      ],
+      "sofa": [
+        180,
+        10,
+        0
+      ],
+      "a": [
+        424,
+        70,
+        1
+      ],
+      "b": [
+        424,
+        195,
+        1
+      ],
+      "table": [
+        338,
+        6,
+        0
+      ],
+      "stool": [
+        444,
+        150,
+        0
+      ]
+    }
+  },
+  {
+    "tab": "Sofa first",
+    "title": "A shared viewing area",
+    "lead": "Best for movie night",
+    "summary": "Keep the sofa across the room from the TV. The bed has a diagonal view of the screen.",
+    "moves": [
+      "Place the bed across the upper left corner. Keep one side open.",
+      "Position the sofa on the back wall and the TV on the entrance wall.",
+      "Keep the work chair to the right of the viewing line and away from the door."
+    ],
+    "check": "Measure the wall beside the doorway before lining up the desk, TV, chair and wardrobe.",
+    "coords": {
+      "bed": [
+        10,
+        10,
+        3
+      ],
+      "tv": [
+        159,
+        335,
+        2
+      ],
+      "pc": [
+        264,
+        310,
+        2
+      ],
+      "roll": [
+        301,
+        239,
+        0
+      ],
+      "sofa": [
+        245,
+        10,
+        0
+      ],
+      "a": [
+        93,
+        294,
+        2
+      ],
+      "b": [
+        424,
+        178,
+        1
+      ],
+      "robe": [
+        0,
+        310,
+        2
+      ],
+      "table": [
+        453,
+        5,
+        1
+      ],
+      "stool": [
+        15,
+        174,
+        0
+      ]
+    }
+  },
+  {
+    "tab": "Corner desk",
+    "title": "Work by the side wall",
+    "lead": "Separate work and sleep",
+    "summary": "Turn the workstation to the side wall for a distinct work area. The bed looks along the longer dimension of this example room.",
+    "moves": [
+      "Place the PC along the right wall near the storage table.",
+      "Move the TV beside the desk while keeping the door clear.",
+      "Place the bed in the lower left corner and put the sofa at the far end."
+    ],
+    "check": "Check cable lengths, the open door and the readability of the screen across the room.",
+    "coords": {
+      "bed": [
+        5,
+        215,
+        3
+      ],
+      "tv": [
+        465,
+        170,
+        1
+      ],
+      "pc": [
+        440,
+        27,
+        1
+      ],
+      "roll": [
+        370,
+        66,
+        3
+      ],
+      "sofa": [
+        115,
+        10,
+        0
+      ],
+      "a": [
+        223,
+        290,
+        2
+      ],
+      "b": [
+        310,
+        290,
+        2
+      ],
+      "robe": [
+        8,
+        0,
+        0
+      ],
+      "table": [
+        279,
+        5,
+        0
+      ],
+      "stool": [
+        15,
+        159,
+        0
+      ]
+    }
+  },
+  {
+    "tab": "Current",
+    "title": "Fictional starting layout",
+    "lead": "Example only",
+    "summary": "This fictional plan demonstrates the controls. Replace the room, furniture and notes using your own video.",
+    "moves": [
+      "Use your video to locate every opening and fixed feature.",
+      "Check each piece of furniture and its orientation in more than one frame.",
+      "Use measured dimensions where possible and label estimates."
+    ],
+    "check": "Review all four arrangements after changing the example measurements.",
+    "coords": {
+      "bed": [
+        25,
+        6,
+        3
+      ],
+      "tv": [
+        128,
+        335,
+        2
+      ],
+      "pc": [
+        240,
+        310,
+        2
+      ],
+      "roll": [
+        255,
+        225,
+        0
+      ],
+      "sofa": [
+        266,
+        9,
+        0
+      ],
+      "a": [
+        250,
+        104,
+        0
+      ],
+      "b": [
+        414,
+        158,
+        1
+      ],
+      "robe": [
+        15,
+        310,
+        2
+      ],
+      "table": [
+        453,
+        2,
+        1
+      ],
+      "stool": [
+        56,
+        169,
+        0
+      ]
+    }
+  }
+];
+
+// src/model.js
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
+const keys=Object.keys(inventory), label=id=>inventory[id][0];
+const clone=x=>JSON.parse(JSON.stringify(x)), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const flip=(p)=>p.q%2!==0, width=p=>flip(p)?p.d:p.w,depth=p=>flip(p)?p.w:p.d;
+function preset(i){return Object.fromEntries(keys.map(id=>{let [x,y,q]=ideas[i].coords[id],[,w,d]=inventory[id];return [id,{x,y,q,w,d}]}))}
+const defaults=()=>({r:clone(original),sets:ideas.map((v,i)=>preset(i)),active:0});
+let model=JSON.parse($('#saved').textContent)||defaults(),r=model.r,active=model.active,items=model.sets[active],picked='',mode='room',sight=true,historyLog=[],zoom=1,rotation=0,pan=0;
+function rectOf(p){return [p.x,p.y,p.x+width(p),p.y+depth(p)]}
+function point(p,u,v){return [[p.x+u,p.y+v],[p.x+p.d-v,p.y+u],[p.x+p.w-u,p.y+p.d-v],[p.x+v,p.y+p.w-u]][p.q]}
+function center(p){return point(p,p.w/2,p.d/2)}
+function eye(id,set=items){let p=set[id];return [...point(p,p.w/2,id==='bed'?Math.min(30,p.d*.25):p.d*.51),id==='bed'?r.eye:112]}
+function screen(set=items){let t=set.tv;return [...point(t,t.w/2,t.d*.5),r.tvHeight]}
+function stats(set=items){
+ let b=eye('bed',set),s=eye('sofa',set),t=screen(set),v=set.bed.q*Math.PI/2, dx=t[0]-b[0],dy=t[1]-b[1], dist=Math.hypot(dx,dy);
+ return {bed:(dist/100).toFixed(1),sofa:(Math.hypot(t[0]-s[0],t[1]-s[1])/100).toFixed(1),angle:Math.round(Math.acos(clamp((-Math.sin(v)*dx+Math.cos(v)*dy)/(dist||1),-1,1))*180/Math.PI)}
+}
+function collisions(set=items){
+ let bad=new Set(),msg=[];
+ for(let [i,k] of keys.entries()){
+  let [a,b,c,d]=rectOf(set[k]), h=r.w-r.inset;
+  if(a<0||b<0||c>r.w||d>r.d){bad.add(k);msg.push(label(k)+' crosses a wall.')}
+  if(a<h+3 && Math.hypot(Math.max(h-c,0),Math.max(r.d-d,0))<r.door){bad.add(k);msg.push(label(k)+' blocks the door swing.')}
+  for(let j of keys.slice(0,i)){let [l,m,n,o]=rectOf(set[j]);if(a<n&&b<o&&c>l&&d>m){bad.add(j);bad.add(k);msg.push(label(j)+' overlaps '+label(k).toLowerCase()+'.')}}
+ }
+ return {bad,msg}
+}
+function modified(i=active){return JSON.stringify(model.sets[i])!==JSON.stringify(preset(i))||JSON.stringify(r)!==JSON.stringify(original)}
+function reposition(p,oldR,newR,newW,newD){
+ let ow=width(p),od=depth(p);p.w=newW;p.d=newD;
+ let anchor=(x,s,t,a,b)=>Math.round(x<=10?x:a-x-s<=12?b-(a-x-s)-t:(x+s/2)*b/a-t/2);
+ p.x=anchor(p.x,ow,width(p),oldR.w,newR.w);p.y=anchor(p.y,od,depth(p),oldR.d,newR.d)
+}
+function constrain(p){p.x=clamp(Math.round(p.x),0,Math.max(0,r.w-width(p)));p.y=clamp(Math.round(p.y),0,Math.max(0,r.d-depth(p)))}
+function feet(cm){let n=Math.round(cm/2.54);return Math.floor(n/12)+'′ '+n%12+'″'}
+
+// src/plan.js
+function box(x,y,w,h,fill,rad=0,more=''){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rad+'" fill="'+fill+'" '+more+'/>'}
+function line(x,y,a,b,stroke='#403c37',sw=1,more=''){return '<path d="M'+x+' '+y+' L'+a+' '+b+'" stroke="'+stroke+'" stroke-width="'+sw+'" '+more+'/>'}
+function dot(x,y,rad,c){return '<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="'+c+'"/>'}
+function txt(x,y,value,sz=9,color='#283632',more=''){return '<text x="'+x+'" y="'+y+'" font-size="'+sz+'" text-anchor="middle" dominant-baseline="central" fill="'+color+'" font-family="Segoe UI, Arial, sans-serif" font-weight="600" '+more+'>'+value+'</text>'}
+function group(x,y,q,content){return '<g transform="translate('+x+' '+y+') rotate('+q+')">'+content+'</g>'}
+function repeat(n,f){return Array.from({length:n},(_,i)=>f(i)).join('')}
+const out=(s='#503e31',w=1)=>'stroke="'+s+'" stroke-width="'+w+'"';
+function shape(id,p){
+ let [,w,d]=inventory[id],wood='url(#oak)',cloth='url(#fabric)',dark='#263332',f='';
+ if(id==='bed'){
+ f=box(0,0,w,d,'#784838',3,out())+box(4,6,w-8,d-12,'#f9f3e8',4,out('#957461',1))+
+ repeat(2,i=>group(9+i*(w-13)/2,13,i?3:-3,box(0,0,(w-22)/2,32,'#fffdf4',7,out('#c7baaa',1))+box(3,3,(w-34)/2,26,'none',5,out('#e8dfd1',.7))))+
+ box(3,52,w-6,d-61,'url(#duvet)',4,out('#a59885'))+box(3,46,w-6,15,'#f8f3eb',3,out('#ccc2af',.8))+
+ box(3,d-60,w-6,39,'#3e6b75',2,out('#205565'))+repeat(4,i=>line(4,d-56+[0,3,27,30][i],w-4,d-56+[0,3,27,30][i],'#a5d1d4',1))+
+ repeat(Math.floor(w/4)-2,i=>line(5+i*4,d-21,5+i*4,d-18,'#376475',.7))+box(0,0,w,5,wood,1,out())+box(0,d-5,w,5,wood,1,out());
+ }else if(['sofa','a','b'].includes(id)){
+ let n=id==='sofa'?2:1, cw=(w-13)/n;
+ f=box(0,0,w,d,'#73422d',5,out())+box(3,3,w-6,d-6,cloth,4)+repeat(n,i=>box(6.5+i*cw,15,cw,d-18,cloth,4,out('#81513c',1.2))+box(7+i*cw,3,cw-1,15,'#b57453',5,out('#804b38',1)))+repeat(2,i=>box(i*(w-6),3,6,d-6,wood,2,out())+line(i*(w-6)+2,7,i*(w-6)+2,d-7,'#dbb095',.9));
+ }else if(id==='robe'){
+ f=box(0,0,w,d,'#77837a',1,out('#35453e',1.5))+box(3,3,w-6,d-8,'none',1,out('#97a194',.7))+line(0,d-4,w,d-4,dark,1)+line(w/2,d-4,w/2,d,dark,1)+repeat(2,i=>box(w/2-8+10*i,d-2,6,3,'#c6b88e',1,out('#35453e',.7)));
+ }else if(id==='table'||id==='pc'||id==='tv'){
+ f=box(0,0,w,d,wood,1.3,out())+box(2,2,w-4,d-4,'none',1,out('#d6ac86',.65));
+ if(id==='table')f+=box(7,6,25,31,'#e3d6c3',1)+group(9,5,5,box(0,0,22,29,'#68837e',1,out('#355e54',.65))+line(3,0,3,29,'#adc3bb',1))+repeat(3,i=>box(w-37,6+i*10,30,9,['#a5ac9f','#e8be92','#f4ddc0'][i],2,out('#825f49',.6)));
+ if(id==='pc')f+=box(w/2-14,6,28,15,dark,2)+box(w*.18,10,w*.64,4,'#141e20',1)+line(w*.18,14,w*.82,14,'#65bbb7',1)+box(w*.26,d-21,w*.4,14,dark,1)+repeat(3,i=>line(w*.28,d-18+i*4,w*.64,d-18+i*4,'#819391',1.4,'stroke-dasharray="2.4 1.1"'))+box(w*.71,d-20,7,11,dark,3.5)+box(4,4,12,19,'#303736',1)+dot(10,18,2,'#7c9790');
+ if(id==='tv')f+=box(w*.34,d*.19,w*.32,d*.62,'#303937',2)+box(w*.05,d*.5-3,w*.9,6,'#162223',1)+line(w*.06,d*.5+3,w*.94,d*.5+3,'#4eb8b1',1.3);
+ }else if(id==='roll'){
+ f=repeat(5,i=>group(w/2,d/2,i*72,line(0,0,0,d*.44,dark,3)+box(-4,d*.42,8,5,dark,2)))+box(6,7,w-12,d-13,'#59625e',13,out(dark,1.3))+box(5,1,w-10,d*.24,'#464e4b',6,out(dark))+repeat(2,i=>box(1+i*(w-7),14,6,d*.48,dark,2));
+ }else f=box(0,0,w,d,dark,4,out())+box(3,3,w-6,d-6,'#4f5b54',3)+repeat(4,i=>dot(6+i%2*(w-12),6+Math.floor(i/2)*(d-12),1.2,dark));
+ return '<g transform="translate('+point(p,0,0).join(' ')+') rotate('+(p.q*90)+') scale('+p.w/w+' '+p.d/d+')">'+f+'</g>'
+}
+function drawing(set=items,show=true,selected='',interactive=false,large=interactive&&innerWidth<680){
+ let W=r.w,D=r.d,H=W-r.inset,L=H-r.door, {bad}=collisions(set);
+ let svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -41 '+(W+80)+' '+(D+82)+'" role="img" aria-label="Overhead room plan. Entrance at lower right. Wide window on the left.">'+
+ `<defs>
+ <pattern id="floor" width="48" height="48" patternUnits="userSpaceOnUse"><rect width="48" height="48" fill="#f1e9dc"/><path d="M0 48V0H48" fill="none" stroke="#ddcfbb" stroke-width=".85"/>${repeat(60,i=>dot((i*i*1.327)%48,(i*3.79)%48,i%3*.13+.14,i%2?'#e0d4c3':'#fffdf7'))}</pattern>
+ <pattern id="oak" width="65" height="11" patternUnits="userSpaceOnUse"><rect width="65" height="11" fill="#ad7753"/><path d="M0 3 Q20 2 43 4T65 3 M0 8 Q30 7 65 8" stroke="#976444" stroke-width=".65" fill="none"/></pattern>
+ <pattern id="duvet" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#d9d6c9"/><path d="M0 0L18 18M0 18L18 0" stroke="#efede2" stroke-width=".9"/></pattern>
+ <pattern id="fabric" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#c78d6c"/><path d="M5 2L8 5L5 8L2 5Z" fill="none" stroke="#e1ae8c" stroke-width=".8"/></pattern>
+ <filter id="shade" x="-40%" y="-40%" width="200%" height="200%"><feDropShadow dx="1.5" dy="2.4" stdDeviation="2" flood-color="#442413" flood-opacity=".19"/></filter>
+ </defs>`;
+ let ink='#35423d',cool='#187671',hot='#ad531c';
+ svg+=box(0,0,W,D,'url(#floor)')+box(-7,-7,W+14,7,ink)+box(-7,0,7,D,ink)+box(W,0,7,D,ink)+box(-7,D,L+7,7,ink)+box(H,D,W-H+7,7,ink);
+ let windowSymbol=(w)=>box(0,-7,w,7,'#f2fbfa')+line(0,-5,w,-5,'#539d9a',1)+line(0,-2,w,-2,'#539d9a',1)+line(w/2,-7,w/2,0,ink,1.1);
+ svg+=group(r.wa,0,0,windowSymbol(r.ww))+group(0,r.sa+r.sw,-90,windowSymbol(r.sw));
+ svg+=box(r.ac,-12,87,7,'#d9e0d9',1,out(ink,.7))+line(r.ac+4,-7,r.ac+83,-7,ink,.7);
+ svg+=txt(r.ac+43,-20,'AC',8.8)+txt(r.wa+r.ww/2,-19,'Window',8.8,cool)+group(-19,r.sa+r.sw/2,-90,txt(0,0,'Wide window',9,cool))+group(W+20,(D-r.door)/2,90,txt(0,0,'Overhead shelf',9));
+ let dim='#6d746d';
+ svg+=line(0,-33,W,-33,dim,.7)+line(0,-36,0,-29,dim,.8)+line(W,-36,W,-29,dim,.8)+box(W/2-30,-40,60,12,'#faf8f2')+txt(W/2,-34,W+' cm',9,ink)+group(-33,D/2,-90,line(-D/2,0,D/2,0,dim,.7)+line(-D/2,-3,-D/2,3,dim,.8)+line(D/2,-3,D/2,3,dim,.8)+box(-27,-6,54,12,'#faf8f2')+txt(0,0,D+' cm',9,ink));
+ svg+='<path d="M'+L+' '+D+' A'+r.door+' '+r.door+' 0 0 1 '+H+' '+(D-r.door)+' L'+H+' '+D+' Z" fill="#fffdf6" fill-opacity=".74" stroke="#9e9078" stroke-width="1" stroke-dasharray="3 2"/>'+box(H-2,D-r.door,4,r.door,'#84543a',.6,out())+txt(H-r.door/2,D+21,'Entry',10,ink)+line(H-r.door/2,D+11,H-r.door/2,D-13,ink,1.3)+group(H-r.door/2,D-14,0,'<path d="M-3 5L0 0L3 5" stroke="'+ink+'" stroke-width="1.3" fill="none"/>');
+ for(let k of keys)svg+='<g filter="url(#shade)">'+shape(k,set[k])+'</g>';
+ svg+=line(W-r.loft,0,W-r.loft,D,ink,.9,'stroke-dasharray="4 3" opacity=".6"');
+ if(show){for(let [k,col] of [['sofa',hot],['bed',cool]]){let [x,y]=eye(k,set),[u,v]=screen(set);
+ svg+=line(x,y,u,v,'white',3.5,'opacity=".88"')+line(x,y,u,v,col,2.2,'stroke-dasharray="5 3"')+dot(x,y,5,'white')+dot(x,y,3.3,col)+dot(u,v,4,'white')+dot(u,v,2.6,ink)}}
+ for(let k of keys){
+ let p=set[k], [x,y]=center(p), title=({pc:'PC desk',a:'Seat 1',b:'Seat 2',tv:'TV',roll:large?'Chair':'PC chair',table:'Storage',robe:'Wardrobe'})[k]||label(k);
+ if(k==='tv'){[x,y]=point(p,p.w/2,p.d*(large?.28:.2))}
+ if(k==='sofa'){[x,y]=point(p,p.w*.26,p.d*.6)}
+ if(k==='pc'){[x,y]=point(p,p.w*.5,p.d*.48)}
+ if(k==='bed'){[x,y]=point(p,p.w*.5,p.d*.49)}
+ let sz=large?(k==='stool'?10.5:k==='bed'?15:13):(k==='stool'?7.8:k==='bed'?11:9.15), tw=title.length*sz*.54+9,th=sz+4.1;
+ if(k==='tv')th=large?16:11.6;
+ let a=width(p)<tw&&depth(p)>=tw?-90:0;
+ svg+=group(x,y,a,box(-tw/2,-th/2,tw,th,'#fffdf7',2.8,'opacity=".96"')+txt(0,-.4,title,sz,ink));
+ if(selected===k||bad.has(k))svg+=box(p.x-2,p.y-2,width(p)+4,depth(p)+4,bad.has(k)?'#e4292520':'none',3,out(bad.has(k)?'#bb311e':cool,2.3));
+ }
+ if(interactive)for(let k of keys){let p=set[k];svg+=box(p.x,p.y,width(p),depth(p),'transparent',2,'class="drag" data-id="'+k+'" aria-label="'+label(k)+'"')}
+ return svg+'</svg>'
+}
+
+// src/render.js
+// Room coordinates in centimetres. A depth buffer keeps obstructions in front of the TV.
+function draw3(canvas,set,view,turn=0,look=0){
+ const W=r.w,D=r.d,H=282, A=canvas.width,B=canvas.height, ortho=view==='room';
+ const ctx=canvas.getContext('2d'),buf=ctx.createImageData(A,B),data=new Uint32Array(buf.data.buffer),zbuf=new Float32Array(A*B);
+ data.fill(0xfff2f8fa);
+ let at=[W/2,D/2,70],cam=[W/2,D/2,160],theta=turn*Math.PI/2-.28;
+ if(ortho)cam=[at[0]+1000*Math.sin(theta),at[1]+1000*Math.cos(theta),at[2]+1050];
+ else if(view==='door'){cam=[W-r.inset-r.door*.5,D-4,156];at=[W*.44,D*.42,92]}
+ else if(view==='desk'){cam=[...center(set.roll),122];at=[...point(set.pc,set.pc.w/2,12),102]}
+ else{cam=eye(view,set);at=screen(set)}
+ let az=Math.atan2(at[1]-cam[1],at[0]-cam[0])+look*Math.PI/180,
+ el=Math.atan2(at[2]-cam[2],Math.hypot(at[1]-cam[1],at[0]-cam[0])),ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el);
+ let scale=Math.min(A/(Math.abs(sa)*W+Math.abs(ca)*D+75),B/((Math.abs(ca)*W+Math.abs(sa)*D)*Math.abs(se)+200*ce+19));
+ let focus=A/(2*Math.tan((view==='door'?91:view==='desk'?78:67)*Math.PI/360));
+ const shadowList=keys.map(k=>rectOf(set[k]));
+ function project([x,y,z]){
+  let u=x-cam[0],v=y-cam[1],h=z-cam[2],a=ca*u+sa*v;
+  return [-sa*u+ca*v,ce*h-se*a,ce*a+se*h]
+ }
+ function to2(v){
+ let m=ortho?scale:focus/v[2];
+ return [A*.5+m*v[0],B*(ortho?.48:.50)-m*v[1],ortho?3000-v[2]:1/v[2]]
+ }
+ function fillTri(p,q,t,rgb){
+ let ax=p[0],ay=p[1],bx=q[0],by=q[1],cx=t[0],cy=t[1],
+ l=Math.max(0,Math.floor(Math.min(ax,bx,cx))),rr=Math.min(A-1,Math.ceil(Math.max(ax,bx,cx))),top=Math.max(0,Math.floor(Math.min(ay,by,cy))),bt=Math.min(B-1,Math.ceil(Math.max(ay,by,cy)));
+ if(l>rr||top>bt)return;
+ let dx=bx-ax,dy=by-ay,ex=cx-ax,ey=cy-ay,det=dx*ey-ex*dy;
+ if(Math.abs(det)<.00001)return;
+ let ux=ey/det,uy=-ex/det,vx=-dy/det,vy=dx/det,du=q[2]-p[2],dv=t[2]-p[2];
+ for(let y=top;y<=bt;y++){
+ let u=(l+.5-ax)*ux+(y+.5-ay)*uy,v=(l+.5-ax)*vx+(y+.5-ay)*vy,idx=y*A+l;
+ for(let x=l;x<=rr;x++,idx++,u+=ux,v+=vx)if(u>=-.00001&&v>=-.00001&&u+v<=1.00001){
+ let d=p[2]+du*u+dv*v;
+ if(d>=zbuf[idx]){zbuf[idx]=d;data[idx]=rgb}
+ }
+ }
+ }
+ function face(ps,color,light=1){
+ let pts=ps.map(project);
+ if(pts.some(p=>p[2]<2)){
+ let clipped=[];
+ for(let i=0;i<pts.length;i++){
+ let p=pts[i],q=pts[(i+1)%pts.length];
+ if(p[2]>=2)clipped.push(p);
+ if((p[2]<2)!==(q[2]<2)){let f=(2-p[2])/(q[2]-p[2]);clipped.push([p[0]+f*(q[0]-p[0]),p[1]+f*(q[1]-p[1]),2])}
+ }
+ if(clipped.length<3)return;pts=clipped
+ }
+ let c=typeof color==='number'?color:parseInt(color,16),
+ rgb=0xff000000|(Math.min(255,(c&255)*light)<<16)|(Math.min(255,((c>>>8)&255)*light)<<8)|Math.min(255,((c>>>16)&255)*light);
+ let v=pts.map(to2);for(let j=2;j<v.length;j++)fillTri(v[0],v[j-1],v[j],rgb)
+ }
+ let tr=(x,y,z)=>[x,y,z],rotationQ=0;
+ function block(x,y,z,w,d,h,c,bevel=0){
+ let b=Math.min(w*.38,d*.38,h*.44,bevel);
+ if(w<=0||d<=0||h<=0)return;
+ let corners=(Z,f)=>{let a=x+f,e=x+w-f,g=y+f,i=y+d-f,k=Math.max(0,b-f*.67);
+ return (b?[[a+k,g],[e-k,g],[e,g+k],[e,i-k],[e-k,i],[a+k,i],[a,i-k],[a,g+k]]:[[a,g],[e,g],[e,i],[a,i]]).map(([u,v])=>tr(u,v,Z))};
+ let bottom=corners(z,0),mid=corners(z+h-b,0),top=b?corners(z+h,b):mid;
+ let n=mid.length;
+ for(let j=0;j<n;j++){let k=(j+1)%n,l=.845+.09*Math.cos((j/n*2+rotationQ/2)*Math.PI-.72);
+ face([bottom[j],bottom[k],mid[k],mid[j]],c,l);
+ if(b)face([mid[j],mid[k],top[k],top[j]],c,l*.48+.51)
+ }
+ face(top,c,1.045);face(bottom,c,.68)
+ }
+ let seed=723,rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ const wood='8c4e34',walnut='663a2c',pine='b97b50',ink='273135',brass='e2b279',white='f9f4e6';
+ block(-6,-6,-10,W+12,D+12,9,'907960');
+ for(let i=0;i<W;i+=5)for(let j=0;j<D;j+=5){
+ let x=i+2.5,y=j+2.5,shade=1,daylight=.065*Math.exp(-((x/175)**2+((y-r.sa-60)/95)**2))+.07*Math.exp(-(((x-r.wa-36)/108)**2+(y/146)**2));
+ for(let [a,b,c,d] of shadowList){let v=Math.max(a-x,0,x-c),u=Math.max(b-y,0,y-d),v2=v*v+u*u;shade=Math.min(shade,1-.235*Math.exp(-v2/230)-.063*Math.exp(-v2/870))}
+ let near=Math.min(x,W-x,y,D-y),e=Math.min(i+5,W),g=Math.min(j+5,D);
+ face([[i,j,0],[e,j,0],[e,g,0],[i,g,0]],'daceb9',(shade-.09*Math.exp(-near/10)+daylight+rand()*.014))
+ }
+ for(let i=50;i<W;i+=50)block(i,0,.01,.27,D,.02,'bda991');
+ for(let i=50;i<D;i+=50)block(0,i,.01,W,.27,.02,'bda991');
+ for(let i=0;i<2300;i++){let x=rand()*W,y=rand()*D,q=rand()*.7+.15;face([[x,y,.08],[x+q,y,.08],[x,y+q,.08]],rand()>.43?'bba78e':'ece1ce')}
+ const wallCol=['fff2d7','efe1c4','f6e9d0','fff5db'];
+ for(let q=0;q<4;q++){
+ let len=q%2?D:W;
+ let full=!ortho||[sa<0,ca>0,sa>0,ca<0][q];
+ rotationQ=q;tr=(x,y,z)=>[[x,y,z],[W-y,x,z],[W-x,D-y,z],[y,D-x,z]][q];
+ let col=wallCol[q],isDoor=q===2,cut=isDoor?r.inset:0;
+ function panel(x,w){if(w<=0)return;block(x,-6,0,w,6,full?(ortho?130:H):4,col);if(full)block(x,0,0,w,1.2,9,'897664')}
+ if(isDoor){
+ panel(0,cut);panel(cut+r.door,len-cut-r.door);
+ if(full&&!ortho){
+ block(cut,-5,211,r.door,6,72,col);
+ block(cut-3,0,0,4,3,214,walnut);block(cut+r.door-1,0,0,4,3,214,walnut);block(cut-3,0,210,r.door+6,3,4,walnut)
+ }
+ if(view!=='door'){
+ block(cut-1,0,0,3,r.door,ortho?67:210,wood);
+ if(!ortho){for(let z of [12,108])block(cut+2,7,z,1,r.door-14,87,'995539');block(cut+2,r.door-12,95,5,4,5,brass)}
+ }
+ }else panel(0,len);
+ if(!full)continue;
+ if(q===0||q===3){
+ let s=q===0?r.wa:D-r.sa-r.sw,w=q===0?r.ww:r.sw,top=ortho?134:233;
+ block(s-3,0,79,w+6,3,top-77,walnut);block(s,3,82,w,1,top-83,'fffdf2');
+ for(let k=1;k<9;k++)block(s+k*w/9,4,82,.75,1,top-83,'a99b8e');
+ for(let k=1;k<5;k++)block(s,4,82+k*(top-82)/5,w,1,.8,'b29886');
+ block(s+w/2-1,4.5,82,2,1,top-82,wood);
+ block(s-4,0,77,w+8,6,3,'e0caa3');block(s-9,6,top+3,w+18,2,2,'574238');
+ for(let side of [0,1])for(let i=0;i<9;i++)block(s+(side?w*.73:-6)+i*(w*.27+6)/9,6+Math.cos(i*2.8)*1.8,71,(w*.27+8)/9,2,top-65,['794347','945455','66383c'][i%3],.8)
+ }
+ if(q===0){let z=ortho?141:216;block(r.ac,1,z,87,20,27,'f7f4ed',3);block(r.ac+5,20,z+3,76,1,4,'64645b');block(r.ac+6,21,z+4,74,.5,1,'ece2cd');block(r.ac+72,21,z+16,7,.5,2,'919692')}
+ if(q===1&&!ortho){block(0,0,224,D,r.loft,6,'faf0d6');block(14,4,230,42,31,24,'bb8f65');block(62,5,230,59,35,28,'364454',5)}
+ }
+ rotationQ=0;tr=(x,y,z)=>[x,y,z];
+ if(!ortho){block(0,0,H,W,D,4,'fff9ec');block(W/2-2,D/2-2,H-36,4,4,36,ink);
+ for(let i=0;i<3;i++){let t=i*2.094,co=Math.cos(t),si=Math.sin(t);tr=(x,y,z)=>[W/2+x*co-y*si,D/2+y*co+x*si,z];block(-5,-6,H-38,66,12,2,'4d3b30');block(-8,-8,H-41,16,16,8,'463529',2)}}
+ for(let id of keys){
+ let p=set[id],w=inventory[id][1],d=inventory[id][2],a=p.w/w,b=p.d/d;rotationQ=p.q;
+ tr=(u,v,z)=>[...point(p,u*a,v*b),z];
+ let legs=(h,col=walnut,t=4,pad=2)=>{for(let u of [pad,w-t-pad])for(let v of [pad,d-t-pad])block(u,v,0,t,t,h,col)};
+ if(id==='bed'){
+ legs(39);block(0,0,26,w,d,13,wood,1.4);block(0,0,36,w,d,2,pine);
+ for(let [y,h] of [[0,84],[d-4,r.foot]]){block(0,y,0,5,4,h,walnut);block(w-5,y,0,5,4,h,walnut);block(0,y,h-4,w,4,4,wood,1);
+ if(h>35){block(4,y+.7,30,w-8,2,h-33,'8f5240');for(let j=0;j<5;j++)block(5+j*25.5,y+.3,35,23,3,h-41,'a66c55',1)}
+ }
+ block(2,5,38,w-4,d-10,17,'f4eddf',5);
+ for(let j=0;j<2;j++)block(7+j*62,11,54,58,38,12,'fffaf1',5);
+ block(.3,49,47,w-.6,d-55,12,'d8d5c8',4);
+ for(let j=0;j<10;j++)block(3+j*14,55,59,1,d-69,.4,'ede8de');
+ for(let j=0;j<8;j++)block(3,61+j*15,59,w-6,.8,.3,'f2ebe1');
+ block(.2,48,53,w-.4,17,9,'fff4df',3);block(0,d-63,47,w,40,15,'3e6b75',3);
+ for(let j of [0,3,29,32])block(3,d-60+j,62,w-6,.8,.3,'a5d1d4')
+ }else if(['sofa','a','b'].includes(id)){
+ legs(36,walnut,4);block(0,0,23,w,d,9,wood,1);
+ let n=id==='sofa'?2:1,cw=(w-10)/n;
+ block(2,1,28,w-4,6,55,walnut,2);
+ for(let j=0;j<n;j++){block(5+j*cw,8,31,cw-.3,d-9,14,'c28160',4);
+ block(5+j*cw,4,43,cw-.3,14,42,'ba7959',4);
+ for(let v=0;v<5;v++)for(let u=0;u<6;u++){let x=9+j*cw+u*(cw-8)/5,y=48+v*7;
+ face([tr(x,18.15,y-1.9),tr(x+1.3,18.15,y),tr(x,18.15,y+1.9),tr(x-1.3,18.15,y)],'e0a783')}
+ }
+ for(let x of [0,w-5]){block(x,d-8,24,5,5,34,wood,1);block(x,0,56,5,d,5,wood,1.6);block(x,0,23,5,6,62,wood,1)}
+ }else if(id==='tv'){
+ let top=r.tvHeight-26;
+ block(1,1,2,w-2,d-2,top-3,'714330',1);block(0,0,top-3,w,d,3,pine,1);
+ for(let i=0;i<2;i++){block(2+41*i,d-1,5,39,1,top-11,'a76443');block(16+41*i,d,top-12,12,2,1.8,brass)}
+ block(26,7,top,32,18,2,ink,1);block(38,12,top,8,6,7,ink);
+ block(4,13,r.tvHeight-22,76,4,44,'141e23',1);
+ let Z=r.tvHeight-20;
+ block(6,17,Z,72,.4,40,'497885');
+ block(6,17.45,Z,72,.3,23,'e7b184');
+ let mountain=(pts,c,y)=>{for(let j=1;j<pts.length;j++){let [u,v]=pts[j-1],[f,g]=pts[j];face([tr(u,y,Z),tr(f,y,Z),tr(f,y,Z+g),tr(u,y,Z+v)],c)}};
+ let disk=[];for(let j=0;j<32;j++)disk.push(tr(55+7*Math.cos(j*.19635),18,Z+25+7*Math.sin(j*.19635)));face(disk,'ffe3a6');
+ mountain([[6,19],[22,28],[44,14],[61,20],[78,13]],'557478',18.2);
+ mountain([[6,9],[27,16],[45,8],[73,19],[78,21]],'2d4d53',18.4);
+ mountain([[6,12],[24,7],[49,3],[78,9]],'1a353d',18.6)
+ }else if(id==='pc'||id==='table'){
+ legs(73,ink,3,3);block(0,0,72,w,d,4,id==='pc'?pine:'b59475',.9);block(1,3,65,w-2,3,7,ink);
+ if(id==='pc'){
+ block(37,7,76,34,18,2,ink,1);block(51,10,76,6,4,28,ink);
+ block(23,11,86,62,4,36,ink,1);block(25,15,88,58,.5,32,'325966');block(29,15.55,92,34,.2,23,'b7d5cd');
+ for(let i=0;i<6;i++)block(32,15.8,95+i*3,17+(i%3)*4,.2,1,'597877');
+ block(31,d-20,76,40,14,2,ink,1);block(79,d-16,76,6,10,3,ink,1.4);
+ block(7,7,2,19,39,44,'34393c',1.4);block(10,46,30,13,.5,12,'171d21');block(9,8,76,10,12,18,'353935',1.5)
+ }else{
+ for(let i=0;i<3;i++)block(w-43,3,76+i*6,39,35,6,['b6a189','c7d2ce','d2a378'][i],2.4);
+ for(let i=0;i<4;i++)block(7+i*.5,5,76+i*3,22,27,3,['925e46','47605a'][i%2],.4);
+ block(50,5,2,43,32,27,'bb9063',1);block(49,4,27,45,34,3,'c79b73')
+ }
+ }else if(id==='robe'){
+ block(0,0,3,w,d-2,185,'768579',1.5);block(0,0,185,w,d,4,'5c6c62',.8);
+ for(let i=0;i<2;i++){block(1+i*41,d-2,6,40,2,178,'7d8d82',.7);block(36+i*10,d,87,2,2,17,brass,1)}
+ }else if(id==='stool'){legs(31,ink,4);block(0,0,29,w,d,5,'4d5754',1.6);block(3,4,9,26,3,3,ink)}
+ else{
+ block(26,26,4,8,8,38,ink);block(4,27,4,52,6,4,ink,1);block(27,4,4,6,52,4,ink,1);
+ for(let [x,y] of [[4,27],[27,4],[27,51],[51,27]])block(x,y,0,6,6,6,ink,2);
+ block(5,6,39,50,49,11,'56615f',4);block(5,3,45,50,10,60,'4d5956',4);block(9,2,94,42,12,16,'5e6966',4);
+ for(let x of [1,55]){block(x,28,42,4,4,24,ink);block(x,16,64,4,31,5,ink,1.6)}
+ }
+ }
+ ctx.putImageData(buf,0,0)
+}
+
+// src/report.js
+function summary(i){
+ const s=model.sets[i],warn=collisions(s).msg;
+ return warn.length?'Check this layout. '+warn.slice(0,2).join(' '):'Edited layout. Check the door, storage access and the view from your usual seats before moving furniture.';
+}
+function reportHTML(){
+ let c=document.createElement('canvas'),out='';
+ const image=(i,v,ratio=1.75)=>{
+ c.width=1460;c.height=Math.round(1460/ratio);draw3(c,model.sets[i],v);
+ return '<img alt="'+ideas[i].tab+' · '+v+' view" src="'+c.toDataURL('image/jpeg',.96)+'">'
+ };
+ let count=0;
+ const plan=(i,big=false)=>{let n='svg'+count+++'-';return drawing(model.sets[i],i!==3,'',false,big).replaceAll('id="','id="'+n).replaceAll('url(#','url(#'+n)};
+ const top=(label,title,side)=>'<header class="flex"><div><div class="cap">'+label+'</div><h1>'+title+'</h1></div>'+side+'</header>';
+ const legend='<div class="flex legend"><span>Bed to TV</span><span>Sofa to TV</span></div>';
+ const foot=(n,t)=>'<footer class="flex"><div>'+t+'</div><div class="index">Archie &nbsp; / &nbsp; 0'+n+' &nbsp; of &nbsp; 05</div></footer>';
+ const pitches=ideas.map((a,i)=>modified(i)?summary(i):a.summary),checks=ideas.map((a,i)=>modified(i)?summary(i):a.check);
+ const sofaNotes=ideas.map(a=>'Modeled view toward the TV');
+ out+='<section class="page">'+top('Archie &nbsp; / &nbsp; Layout comparison','Three ways to arrange your room',legend)+'<div class="columns">';
+ for(let i=0;i<3;i++){
+ let s=stats(model.sets[i]);
+ out+='<article><h2><span class="num">0'+(i+1)+'</span>'+ideas[i].tab+'</h2>'+plan(i,true)+'<div class="caption">From bed &nbsp; · &nbsp; '+s.bed+' m to TV &nbsp; · &nbsp; '+s.angle+'° turn</div>'+image(i,'bed',1.88)+'<p class="pitch">'+pitches[i]+'</p></article>'
+ }
+ out+='</div>'+foot(1,'Modeled room '+r.w+' × '+r.d+' cm &nbsp; · &nbsp; Verify the dimensions before moving furniture.')+'</section>';
+ for(let i=0;i<3;i++){
+ let a=ideas[i],s=stats(model.sets[i]);
+ out+='<section class="page">'+top('Option 0'+(i+1)+' &nbsp; / &nbsp; '+a.tab,a.title,legend)+'<div class="detail"><div class="left">'+plan(i)+'<div class="kicker">'+(modified(i)?'Original placement notes':'Placement')+'</div><ol>'+a.moves.map(t=>'<li>'+t+'</li>').join('')+'</ol></div><div class="side"><div class="kicker">Room cutaway</div><div class="isobox">'+image(i,'room',1.62).replace('<img','<img class="iso"')+'</div><div class="pair"><div><div class="cap">From bed &nbsp; · &nbsp; '+s.bed+' m</div>'+image(i,'bed',1.68)+'<p class="small">'+(s.angle<1?'Straight ahead':s.angle+'° from straight ahead')+'</p></div><div><div class="cap">From sofa &nbsp; · &nbsp; '+s.sofa+' m</div>'+image(i,'sofa',1.68)+'<p class="small">'+sofaNotes[i]+'</p></div></div><div class="focus"><b>Before moving furniture</b>'+checks[i]+'</div></div></div>'+foot(i+2,'Illustrative views. Modeled eye height in bed '+r.eye+' cm &nbsp; · &nbsp; TV center '+r.tvHeight+' cm above the floor.')+'</section>'
+ }
+ out+='<section class="page">'+top('Reference &nbsp; / &nbsp; Current arrangement','Room and furniture','<div class="righttop small">Model dimensions in centimetres</div>')+'<div class="inven"><div>'+plan(3)+'<div class="kicker">Room orientation</div><p>'+(modified(3)?summary(3):ideas[3].summary)+'</p><p>'+(modified(3)?'Check the current positions against your measurements.':ideas[3].check)+'</p></div><div><div class="kicker">Furniture list</div><table><thead><tr><th>Piece</th><th>Width × depth</th></tr></thead><tbody>'+keys.map(k=>'<tr><td>'+label(k)+'</td><td>'+model.sets[3][k].w+' × '+model.sets[3][k].d+'</td></tr>').join('')+'</tbody></table><h3>Check the fit</h3><p>Measure the walls, door swing and outer edges of the furniture. Check walking paths with the chair pulled out and cupboard doors open.</p><div class="focus"><b>Interactive planner</b>Enter sizes under Measurements. Drag or rotate furniture, then compare the views. Export your offline planner to keep edits.</div></div></div>'+foot(5,'Modeled room '+r.w+' × '+r.d+' cm &nbsp; · &nbsp; Door width '+r.door+' cm')+'</section>';
+ return out;
+}
+
+// src/ui.js
+const symbols={
+ plan:'M3 3H21V21H15M11 21H3V3M3 14H10V21M14 3V9H21',
+ room:'M12 2L22 7V17L12 22L2 17V7ZM2 7L12 12L22 7M12 12V22',
+ bed:'M2 5V20M22 20V12Q22 9 19 9H10V15M2 16H22M4 11A2 2 0 1 1 8 11A2 2 0 1 1 4 11',
+ sofa:'M5 10V7Q5 4 8 4H16Q19 4 19 7V10M6 14V12A2 2 0 0 0 2 12V17Q2 19 4 19H20Q22 19 22 17V12A2 2 0 0 0 18 12V14ZM5 19V21M19 19V21',
+ door:'M5 21V3H18V21M3 21H21M14 12H15',
+ desk:'M3 3H21V16H3ZM12 16V21M7 21H17',
+ measure:'M2 16L16 2L22 8L8 22ZM6 12L9 15M10 8L13 11M14 4L17 7',
+ save:'M12 3V15M6 9L12 15L18 9M4 15V21H20V15',
+ undo:'M9 5L3 11L9 17M3 11H14Q21 11 21 19',
+ rotate:'M20 9A9 9 0 1 0 20 16M20 3V9H14'
+};
+function icon(k){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+symbols[k]+'"/></svg>'}
+const views={plan:'Floor plan',room:'3D room',bed:'Bed',sofa:'Sofa',door:'Door',desk:'PC'};
+const board=$('#board'),plot=$('#plot');
+for(let k of ['save','measure'])$('#'+k).insertAdjacentHTML('afterbegin',icon(k));
+$('.tabs').innerHTML=ideas.map((t,i)=>'<button data-tab="'+i+'">'+(i<3?'<i>0'+(i+1)+'</i>':'')+t.tab+'</button>').join('');
+$('.views').innerHTML=Object.entries(views).map(([k,n])=>'<button data-view="'+k+'">'+icon(k)+n+'</button>').join('');
+function fit(){
+ let width=board.clientWidth, maxH=Math.max(395,Math.min(840,window.innerHeight-318)), ratio=mode==='plan'?(r.w+80)/(r.d+82):mode==='room'?1.5:1.57;
+ let w=window.innerWidth<=905?width:Math.min(width,maxH*ratio);
+ if(mode==='plan')w*=zoom;
+ board.style.maxHeight=(window.innerWidth<=905?Math.max(width/ratio,370):maxH)+'px';
+ plot.style.width=w+'px';plot.style.height=(w/ratio)+'px';
+}
+function renderScene(){
+ fit();
+ if(mode==='plan'){plot.innerHTML=drawing(items,sight,picked,true);return}
+ let canvas=document.createElement('canvas');canvas.width=1600;canvas.height=mode==='room'?1067:1019;
+ canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Modeled view · '+views[mode]);
+ plot.replaceChildren(canvas);draw3(canvas,items,mode,rotation,pan)
+}
+
+function details(){
+ let i=ideas[active],s=stats(),changed=modified();
+ $('#sub').textContent=(JSON.stringify(r)===JSON.stringify(original)?'Sample bedroom':'Edited room')+'  ·  '+r.w+' × '+r.d+' cm  ·  '+feet(r.w)+' × '+feet(r.d);
+ $('#details').innerHTML='<p class="eyebrow">'+(changed?'Edited plan · '+i.tab:i.lead)+'</p><h2>'+i.title+'</h2><p class="summary">'+(changed?'The distances and angles below follow your edits. The placement notes describe the original proposal.':i.summary)+'</p><div class="metrics"><div><small>Bed to TV</small><b>'+s.bed+' m</b></div><div><small>Sofa to TV</small><b>'+s.sofa+' m</b></div><div><small>Bed angle</small><b>'+s.angle+'°</b></div></div><h3>'+(active===3?'Room orientation':changed?'Original arrangement':'Where to put everything')+'</h3><ol>'+i.moves.map(n=>'<li>'+n+'</li>').join('')+'</ol><div class="note"><b>'+(active===3?'Before you move':'What to check')+'</b>'+i.check+'</div>';
+ let {msg}=collisions();
+ $('#status').textContent=msg.slice(0,3).join(' ')+(msg.length>3?' Plus '+(msg.length-3)+' more.':'');
+}
+function drawTools(){
+ let bar=$('#tools');
+ if(mode==='plan')bar.innerHTML='<div class="row"><span><i class="dash"></i>Bed to TV</span><span><i class="dash sofa"></i>Sofa to TV</span></div><div class="row"><button id="lines" aria-pressed="'+sight+'">'+(sight?'Hide lines':'Show lines')+'</button><button id="out" aria-label="Zoom out" '+(zoom<=1?'disabled':'')+'>−</button><button id="fit" aria-label="Fit plan">'+Math.round(zoom*100)+'%</button><button id="in" aria-label="Zoom in" '+(zoom>=2.5?'disabled':'')+'>+</button></div>';
+ else if(mode==='room')bar.innerHTML='<span>Cutaway view · front walls lowered</span><div class="row"><button id="left" aria-label="Rotate left">↶ 90°</button><button id="right" aria-label="Rotate right">↷ 90°</button></div>';
+ else bar.innerHTML='<span>'+({bed:'Propped up · eye level '+r.eye+' cm',sofa:'Seated · eye level 112 cm',desk:'At the desk · eye level 122 cm',door:'At the entrance · eye level 156 cm'})[mode]+'</span><div class="row"><button id="left" aria-label="Look left">←</button><button id="middle">'+(['sofa','bed'].includes(mode)?'Face TV':'Center')+'</button><button id="right" aria-label="Look right">→</button></div>';
+}
+function drawEditor(){
+ let edit=$('#edit'),p=items[picked];
+ edit.hidden=mode!=='plan';if(edit.hidden)return;
+ edit.innerHTML='<div class="row apart"><div class="row editrow"><select id="piece" aria-label="Furniture to move"><option value="">Select furniture</option>'+keys.map(k=>'<option value="'+k+'" '+(k===picked?'selected':'')+'>'+label(k)+'</option>').join('')+'</select><button id="turn" '+(!picked?'disabled':'')+'>'+icon('rotate')+'Turn</button></div><div class="row editrow"><button id="undo" '+(!historyLog.length?'disabled':'')+'>'+icon('undo')+'Undo</button><button id="reset">Reset plan</button></div></div>'+
+ (p?'<div class="row editrow" style="margin-top:10px"><label>Left <input id="posx" type="number" step="1" value="'+p.x+'"></label><label>Top <input id="posy" type="number" step="1" value="'+p.y+'"></label><small>'+width(p)+' × '+depth(p)+' cm</small></div>':'')+
+ '<p class="muted">'+(p?'Offsets in cm from the inside walls. Arrow keys move the piece. R turns it.':'Drag a piece or select it above. Red outlines mark overlaps or blocked doors.')+'</p>'
+}
+function render(focus){
+ all('[data-tab]').forEach((b,i)=>b.setAttribute('aria-pressed',i===active));
+ all('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===mode));
+ renderScene();drawTools();drawEditor();details();if(focus)$('#'+focus)?.focus({preventScroll:true})
+}
+function saveStep(){historyLog.push(clone(model));if(historyLog.length>80)historyLog.shift()}
+function sync(){r=model.r;active=model.active;items=model.sets[active]}
+function undo(){if(!historyLog.length)return;model=historyLog.pop();sync();render('undo');notice('Last change undone.')}
+let timer;
+function notice(s){$('#notice').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('#notice').textContent='',3400)}
+function rotatePiece(){
+ if(!picked)return;
+ saveStep();let p=items[picked],[x,y]=center(p);p.q=(p.q+1)%4;p.x=x-width(p)/2;p.y=y-depth(p)/2;constrain(p);render('turn')
+}
+function resetPlan(){
+ saveStep();let fresh=preset(active);
+ for(let k of keys)reposition(fresh[k],original,r,items[k].w,items[k].d);
+ model.sets[active]=fresh;sync();picked='';render('reset');notice('Positions restored for this plan.')
+}
+function zoomTo(v){
+ let x=(board.scrollLeft+board.clientWidth/2)/plot.clientWidth,y=(board.scrollTop+board.clientHeight/2)/plot.clientHeight;
+ zoom=clamp(v,1,2.5);fit();drawTools();board.scrollLeft=x*plot.clientWidth-board.clientWidth/2;board.scrollTop=y*plot.clientHeight-board.clientHeight/2
+}
+document.addEventListener('click',e=>{
+ let b=e.target.closest('button');if(!b)return;
+ if(b.hasAttribute('data-tab')){model.active=+b.dataset.tab;sync();picked='';pan=0;render();return}
+ if(b.dataset.view){mode=b.dataset.view;pan=0;board.scrollTo(0,0);render();return}
+ let k=b.id;
+ if(k==='turn')rotatePiece();
+ if(k==='undo')undo();
+ if(k==='reset')resetPlan();
+ if(k==='info')$('#guide').showModal();
+ if(k==='measure')measurements();
+ if(k==='save')$('#exports').showModal();
+ if(k==='lines'){sight=!sight;render('lines')}
+ if(['in','out','fit'].includes(k))zoomTo(k==='fit'?1:zoom+(k==='in'?.5:-.5));
+ if(['left','right','middle'].includes(k)){let d=k==='left'?-1:1;if(mode==='room')rotation=(rotation+d+4)%4;else pan=k==='middle'?0:pan+d*15;renderScene()}
+});
+document.addEventListener('change',e=>{
+ if(e.target.id==='piece'){picked=e.target.value;render();board.focus({preventScroll:true})}
+ if(['posx','posy'].includes(e.target.id)&&picked&&e.target.value!==''){saveStep();let p=items[picked];p[e.target.id.slice(-1)]=+e.target.value;constrain(p);render()}
+});
+document.addEventListener('keydown',e=>{
+ if($('dialog[open]')||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();return}
+ if(mode!=='plan'||!picked)return;
+ if(e.key==='Escape'){picked='';render();return}
+ if(e.key.toLowerCase()==='r'&&!e.ctrlKey&&!e.metaKey){rotatePiece();return}
+ if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+ e.preventDefault();saveStep();let p=items[picked];let n=e.shiftKey?5:1;
+ p.x+=n*((e.key==='ArrowRight')-(e.key==='ArrowLeft'));p.y+=n*((e.key==='ArrowDown')-(e.key==='ArrowUp'));constrain(p);render()
+});
+let drag=null;
+board.addEventListener('pointerdown',e=>{
+ let k=e.target.dataset.id;
+ if(mode!=='plan'||e.button!==0)return;
+ if(!k){if(picked){picked='';render()}return}
+ e.preventDefault();picked=k;let p=items[k];
+ drag={x:e.clientX,y:e.clientY,px:p.x,py:p.y,scale:(r.w+80)/plot.getBoundingClientRect().width,dirty:false,id:e.pointerId};
+ board.setPointerCapture(e.pointerId);board.focus({preventScroll:true});renderScene();drawEditor()
+});
+board.addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.id||!items[picked])return;
+ let u=e.clientX-drag.x,v=e.clientY-drag.y;
+ if(!drag.dirty&&Math.abs(u)+Math.abs(v)<3)return;
+ if(!drag.dirty){saveStep();drag.dirty=true}
+ let p=items[picked];p.x=drag.px+u*drag.scale;p.y=drag.py+v*drag.scale;constrain(p);
+ renderScene();details();$('#posx').value=p.x;$('#posy').value=p.y
+});
+for(let event of ['pointerup','pointercancel','lostpointercapture'])board.addEventListener(event,()=>{if(drag){drag=null;drawEditor()}});
+const groups=[
+ ['Room and door',['w','Width',250,900],['d','Depth',220,850],['door','Door width',50,140],['inset','Hinge from right',0,400],['ac','AC from left',0,750],['loft','Shelf depth',20,100]],
+ ['Windows',['wa','Back · from left',0,800],['ww','Back · width',25,450],['sa','Left · from top',0,700],['sw','Left · width',25,400]],
+ ['Heights from the floor',['eye','Eyes in bed',55,170],['foot','Footboard top',35,125],['tvHeight','TV center',40,180]]
+];
+function measurements(){
+ let form=$('#sizeForm');
+ function number(key,v,min,max,name){return '<input type="number" required step="1" name="'+key+'" min="'+min+'" max="'+max+'" value="'+v+'" aria-label="'+name+' in centimetres">'}
+ form.innerHTML='<div class="row apart"><h2>Measurements</h2><button type="button" id="cancel">Cancel</button></div><p>All sizes in centimetres. These estimates apply to every plan. Use the outer frame of each piece, including the bed.</p>'+
+ groups.map(([h,...fields])=>'<h3>'+h+'</h3><div class="grid">'+fields.map(([k,n,min,max])=>'<label>'+n+number(k,r[k],min,max,n)+'</label>').join('')+'</div>').join('')+
+ '<h3>Furniture footprints</h3><p>Width runs across the front. Depth runs from back to front, or head to foot for the bed.</p><table><thead><tr><th>Piece</th><th>Width</th><th>Depth</th></tr></thead><tbody>'+keys.map(k=>'<tr><td>'+label(k)+'</td><td>'+number(k+'W',items[k].w,15,340,label(k)+' width')+'</td><td>'+number(k+'D',items[k].d,12,340,label(k)+' depth')+'</td></tr>').join('')+'</tbody></table>'+
+ '<div class="actions"><div class="warn" role="alert"></div><div class="row apart"><button type="button" id="start">Original sizes</button><button class="primary" type="submit">Apply to all plans</button></div></div>';
+ $('#cancel').onclick=()=>$('#dims').close();
+ $('#start').onclick=()=>{for(let k in original)form.elements[k].value=original[k];for(let k of keys){form.elements[k+'W'].value=inventory[k][1];form.elements[k+'D'].value=inventory[k][2]}$('.warn').textContent=''};
+ $('#dims').showModal();$('#dims').scrollTop=0
+}
+$('#sizeForm').onsubmit=e=>{
+ e.preventDefault();let f=e.target,vals=new FormData(f),next=clone(r);
+ for(let k in next)next[k]=+vals.get(k);
+ if(next.wa+next.ww>next.w||next.sa+next.sw>next.d||next.inset+next.door>next.w||next.ac+87>next.w){$('.warn').textContent='An opening or the AC extends past the wall. Reduce its offset or width.';return}
+ saveStep();for(let set of model.sets)for(let k of keys)reposition(set[k],r,next,+vals.get(k+'W'),+vals.get(k+'D'));
+ model.r=next;sync();$('#dims').close();render();let n=model.sets.filter(s=>collisions(s).msg.length).length;
+ notice(n?'Sizes applied. Check '+n+' plan'+(n===1?'':'s')+' for red outlines.':'Sizes applied to all four plans.')
+};
+function saveFile(){
+ let page=document.documentElement.cloneNode(true);
+ for(let q of ['#report','#filmOutput','#promptText','#exportProgress','.tabs','.views','#details','#plot','#edit','#status','#tools','#notice','#sizeForm'])page.querySelector(q).replaceChildren();
+ for(let k of ['measure','save'])page.querySelector('#'+k+' svg')?.remove();
+ page.querySelectorAll('dialog').forEach(d=>d.removeAttribute('open'));
+ page.querySelector('#report').removeAttribute('srcdoc');
+ page.querySelector('#copied').textContent='';
+ page.querySelector('#getFile').textContent='Download Archie.html';
+ page.querySelector('#clip').disabled=false;
+ page.querySelectorAll('details').forEach(d=>d.removeAttribute('open'));
+ page.querySelectorAll('button.choice').forEach(b=>b.disabled=false);
+ page.querySelectorAll('video').forEach(v=>v.removeAttribute('src'));
+ page.querySelectorAll('textarea').forEach(t=>t.textContent='');
+ page.querySelector('#saved').textContent=JSON.stringify(model);
+ let url=URL.createObjectURL(new Blob(['<!doctype html>\n'+page.outerHTML],{type:'text/html;charset=utf-8'}));
+ let a=document.createElement('a');a.href=url;a.download='Archie.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),20000);
+ notice('Your copy includes the current positions and measurements.')
+}
+let narrow=innerWidth<680;
+window.addEventListener('resize',()=>{if(narrow!==(innerWidth<680)){narrow=!narrow;renderScene()}else fit()});render();
+
+// src/start.js
+// Prepare an offline copy and a prompt. Files only leave this browser when the visitor shares them.
+function offer(blob, name) {
+  if (!blob) throw Error("Could not create the download.");
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+function updatePrompt() {
+  const input = $("#brief").value.trim();
+  $("#promptText").value = basePrompt + (input ? "\n\nMy priorities and measurements\n" + input : "");
+  $("#copied").textContent = "";
+}
+$("#setup").onclick = () => {
+  updatePrompt();
+  $("#wizard").showModal();
+  $("#wizard").scrollTop = 0;
+};
+for (const b of all("[data-dismiss]")) b.onclick = () => b.closest("dialog").close();
+$("#brief").oninput = updatePrompt;
+$("#getFile").onclick = () => {
+  saveFile();
+  $("#getFile").textContent = "Download Archie.html again";
+};
+$("#getPrompt").onclick = () => offer(new Blob([$("#promptText").value],{type:"text/plain"}),"Archie prompt.txt");
+$("#copy").onclick = async () => {
+  const prompt = $("#promptText");
+  try {
+    await navigator.clipboard.writeText(prompt.value);
+    $("#copied").textContent = "Copied. Paste it in Codex.";
+  } catch {
+    prompt.parentElement.open = true;
+    prompt.focus();
+    prompt.select();
+    $("#copied").textContent = "Select Copy on the highlighted text.";
+  }
+};
+
+function waitForMedia(video, event) {
+  return new Promise((resolve, reject) => {
+    const done = ok => {
+      clearTimeout(timer);
+      video.removeEventListener(event, ready);
+      video.removeEventListener("error", failed);
+      if (ok) resolve(); else reject(new Error("Unable to read this video."));
+    };
+    const ready = () => done(true), failed = () => done(false);
+    const timer = setTimeout(failed,15000);
+    video.addEventListener(event, ready);
+    video.addEventListener("error", failed);
+  });
+}
+
+async function frameSheet(file, output) {
+  const video = document.createElement("video");
+  const url = URL.createObjectURL(file);
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = "auto";
+  try {
+    const ready = waitForMedia(video,"loadeddata");
+    video.src = url;
+    await ready;
+    if (!Number.isFinite(video.duration) || !video.videoWidth || video.duration <= 0) throw Error("Empty clip");
+    const sheet = document.createElement("canvas");
+    const ctx = sheet.getContext("2d");
+    const portrait = video.videoHeight > video.videoWidth;
+    const columns = portrait ? 4 : 2, w = portrait ? 520 : 960, h = portrait ? 880 : 555;
+    const scale = Math.min(w / video.videoWidth, h / video.videoHeight);
+    const width = video.videoWidth * scale, height = video.videoHeight * scale;
+    sheet.width = (w+20)*columns;
+    sheet.height = (h+66)*8/columns;
+    ctx.fillStyle = "#faf8f2";
+    ctx.fillRect(0,0,sheet.width,sheet.height);
+    ctx.fillStyle = "#1f463c";
+    ctx.font = "bold 25px sans-serif";
+    for (let i=0; i<8; i++) {
+      output.textContent = "Reading frame " + (i+1) + " of 8…";
+      const time = video.duration * (0.02 + 0.96*i/7);
+      const moved = waitForMedia(video,"seeked");
+      video.currentTime = time;
+      await moved;
+      const x = i%columns * (w+20) + 10, y = Math.floor(i/columns)*(h+66)+10;
+      ctx.drawImage(video,x+(w-width)/2,y+(h-height)/2,width,height);
+      ctx.fillText("View " + (i+1) + "   /   " + time.toFixed(1) + " s",x,y+h+35);
+    }
+    const save = document.createElement("button");
+    save.textContent = "Save 8 views as JPG";
+    save.onclick = () => sheet.toBlob(img => offer(img,"Room views.jpg"),"image/jpeg",.92);
+    output.replaceChildren(sheet,save);
+  } finally {
+    video.removeAttribute("src");
+    video.load();
+    URL.revokeObjectURL(url);
+  }
+}
+$("#clip").onchange = async event => {
+  const input = event.target, file = input.files[0];
+  if (!file) return;
+  const output = $("#filmOutput");
+  input.disabled = true;
+  output.textContent = "Opening the video locally…";
+  try {
+    await frameSheet(file, output);
+  } catch {
+    output.textContent = "This clip could not be read. Try another format or use photos from opposite corners.";
+  } finally {
+    input.value = "";
+    input.disabled = false;
+  }
+};
+
+// src/export.js
+async function comparison() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 2400;
+  canvas.height = 1536;
+  const g = canvas.getContext("2d");
+  g.fillStyle = "#faf8f2";
+  g.fillRect(0,0,canvas.width,canvas.height);
+  const text = (value,x,y,font,color="#233930") => {
+    g.fillStyle=color;
+    g.font=font;
+    g.fillText(value,x,y);
+  };
+  text("ARCHIE     /     ROOM PLANNER",64,73,"bold 25px sans-serif","#9d4925");
+  text("Three ways to arrange your room",60,164,"72px Georgia, serif");
+  text(r.w+" × "+r.d+" cm    ·    Modeled dimensions",1750,158,"29px sans-serif");
+  g.fillStyle="#c7cdc0";
+  g.fillRect(64,209,2272,2);
+  for (let i=0;i<3;i++){
+    const x=64+i*768, set=model.sets[i], s=stats(set), w=736;
+    text("0"+(i+1),x,295,"30px sans-serif","#a44922");
+    text(ideas[i].tab,x+64,297,"52px Georgia, serif");
+    const svg=drawing(set,true,"",false,true).replace("<svg ",'<svg width="'+((r.w+80)*4)+'" height="'+((r.d+82)*4)+'" ');
+    const image = new Image();
+    image.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+    await image.decode();
+    const ratio=Math.min(w/image.width,637/image.height);
+    g.drawImage(image,x+(w-image.width*ratio)/2,332+(637-image.height*ratio)/2,image.width*ratio,image.height*ratio);
+    text("View from bed    ·    "+s.bed+" m to TV    ·    "+s.angle+"° turn",x,1020,"bold 25px sans-serif","#165f56");
+    const c=document.createElement("canvas");
+    c.width=1472;
+    c.height=800;
+    draw3(c,set,"bed");
+    g.drawImage(c,x,1048,w,400);
+    const warning=collisions(set).msg[0];
+    const caption=warning||("Sofa to TV    "+s.sofa+" m");
+    text(caption,x,1500,"25px sans-serif",warning?"#a43d20":"#40564d");
+  }
+  return canvas;
+}
+
+async function printable() {
+  const frame = $("#report");
+  const loaded = new Promise(resolve=>frame.onload=resolve);
+  frame.srcdoc = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Archie room layouts</title><style>'+printStyle+'</style></head><body>'+reportHTML()+'</body></html>';
+  await loaded;
+  const doc = frame.contentDocument;
+  await Promise.all(Array.from(doc.images, image => image.decode()));
+  await doc.fonts.ready;
+  return frame.contentWindow;
+}
+async function exporting(action) {
+  const progress=$("#exportProgress");
+  progress.textContent="Drawing your layouts…";
+  const buttons=all("#exports button.choice");
+  for(const b of buttons) b.disabled=true;
+  try {
+    await new Promise(resolve=>setTimeout(resolve,40));
+    await action();
+    progress.textContent="";
+  } catch (error) {
+    progress.textContent="The export could not be created. Try saving the offline planner or use another browser.";
+    console.error(error);
+  } finally {
+    for(const b of buttons) b.disabled=false;
+  }
+}
+$("#getHTML").onclick=()=>{ $("#exports").close();saveFile() };
+$("#getPNG").onclick=()=>exporting(async()=>{
+  const image=await comparison();
+  const blob=await new Promise(resolve=>image.toBlob(resolve,"image/png"));
+  offer(blob,"Archie layouts.png");
+});
+$("#getPDF").onclick=()=>exporting(async()=>{
+  const printableWindow=await printable();
+  $("#exports").close();
+  printableWindow.print();
+});
+</script>
+</body>
+</html>
