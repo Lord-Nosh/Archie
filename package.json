@@ -1,15 +1,16 @@
 {
   "name": "archie-room-planner",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "An offline room planner with a Codex workflow for your own walkthrough.",
+  "description": "Plan a room from a walkthrough, try five interiors in 3D and compare furniture in rupees.",
   "license": "MIT",
   "repository": "github:Lord-Nosh/Archie",
   "scripts": {
     "build": "node scripts/build.mjs",
     "check": "node scripts/build.mjs --check && node --test tests/model.test.cjs",
     "test": "npm run check && node tests/browser.cjs",
-    "examples": "node scripts/examples.cjs"
+    "examples": "node scripts/examples.cjs",
+    "thumbnails": "node scripts/thumbnails.cjs && node scripts/build.mjs"
   },
   "devDependencies": {
     "playwright": "^1.50.0"

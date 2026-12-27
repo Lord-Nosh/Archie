@@ -3,7 +3,7 @@ import {readFileSync,writeFileSync} from "node:fs";
 const root=new URL("../",import.meta.url);
 const read=path=>readFileSync(new URL(path,root),"utf8").replace(/\r\n/g,"\n").trim();
 const literal=path=>JSON.stringify(read(path)).replaceAll("<","\\u003c");
-const modules=["example","model","plan","render","report","ui","start","export"];
+const modules=["example","catalog","model","thumbs","design","layouts","plan","render","materials","furniture","scene","report","ui","start","scan","export","interact","custom"];
 const script=modules.map(name=>"// src/"+name+".js\n"+read("src/"+name+".js")).join("\n\n");
 const doc=`<!doctype html>
 <html lang="en">
@@ -13,8 +13,8 @@ ${read("LICENSE")}
 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Archie · Try three room layouts in 3D</title>
-<meta name="description" content="Plan a bedroom with a draggable floor plan and 3D views. Compare furniture layouts offline or bring your own walkthrough to Codex.">
+<title>Archie · Design studio · 3D room planner</title>
+<meta name="description" content="Design your room in 3D. Try five interiors, compare furniture and prices in India and create a draft from a walkthrough.">
 <meta name="theme-color" content="#faf8f2">
 <meta property="og:title" content="Archie · Try three room layouts in 3D">
 <meta property="og:description" content="Compare floor plans, check the view from bed, and turn your room video into a custom planner with Codex.">
@@ -24,12 +24,18 @@ ${read("LICENSE")}
 <style>
 ${read("src/base.css")}
 ${read("src/extra.css")}
+${read("src/studio.css")}
 </style>
 </head>
 <body>
 <noscript>Enable JavaScript to use Archie.</noscript>
 ${read("src/main.html")}
 ${read("src/dialogs.html")}
+<script>/*
+${read("vendor/three.LICENSE")}
+*/
+${read("vendor/three.min.js")}
+</script>
 <script type="application/json" id="saved">null</script>
 <script>
 const basePrompt=${literal("PROMPT.md")};

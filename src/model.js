@@ -12,15 +12,15 @@ function eye(id,set=items){let p=set[id];return [...point(p,p.w/2,id==='bed'?Mat
 function screen(set=items){let t=set.tv;return [...point(t,t.w/2,t.d*.5),r.tvHeight]}
 function stats(set=items){
  let b=eye('bed',set),s=eye('sofa',set),t=screen(set),v=set.bed.q*Math.PI/2, dx=t[0]-b[0],dy=t[1]-b[1], dist=Math.hypot(dx,dy);
- return {bed:(dist/100).toFixed(1),sofa:(Math.hypot(t[0]-s[0],t[1]-s[1])/100).toFixed(1),angle:Math.round(Math.acos(clamp((-Math.sin(v)*dx+Math.cos(v)*dy)/(dist||1),-1,1))*180/Math.PI)}
+ return {bed:set.bed.hidden||set.tv.hidden?"–":(dist/100).toFixed(1),sofa:set.sofa.hidden||set.tv.hidden?"–":(Math.hypot(t[0]-s[0],t[1]-s[1])/100).toFixed(1),angle:set.bed.hidden||set.tv.hidden?"–":Math.round(Math.acos(clamp((-Math.sin(v)*dx+Math.cos(v)*dy)/(dist||1),-1,1))*180/Math.PI)}
 }
 function collisions(set=items){
  let bad=new Set(),msg=[];
  for(let [i,k] of keys.entries()){
-  let [a,b,c,d]=rectOf(set[k]), h=r.w-r.inset;
+  if(set[k].hidden)continue;let [a,b,c,d]=rectOf(set[k]), h=r.w-r.inset;
   if(a<0||b<0||c>r.w||d>r.d){bad.add(k);msg.push(label(k)+' crosses a wall.')}
   if(a<h+3 && Math.hypot(Math.max(h-c,0),Math.max(r.d-d,0))<r.door){bad.add(k);msg.push(label(k)+' blocks the door swing.')}
-  for(let j of keys.slice(0,i)){let [l,m,n,o]=rectOf(set[j]);if(a<n&&b<o&&c>l&&d>m){bad.add(j);bad.add(k);msg.push(label(j)+' overlaps '+label(k).toLowerCase()+'.')}}
+  for(let j of keys.slice(0,i)){if(set[j].hidden)continue;let [l,m,n,o]=rectOf(set[j]);if(a<n&&b<o&&c>l&&d>m){bad.add(j);bad.add(k);msg.push(label(j)+' overlaps '+label(k).toLowerCase()+'.')}}
  }
  return {bad,msg}
 }

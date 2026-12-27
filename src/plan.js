@@ -47,12 +47,18 @@ function drawing(set=items,show=true,selected='',interactive=false,large=interac
  let dim='#6d746d';
  svg+=line(0,-33,W,-33,dim,.7)+line(0,-36,0,-29,dim,.8)+line(W,-36,W,-29,dim,.8)+box(W/2-30,-40,60,12,'#faf8f2')+txt(W/2,-34,W+' cm',9,ink)+group(-33,D/2,-90,line(-D/2,0,D/2,0,dim,.7)+line(-D/2,-3,-D/2,3,dim,.8)+line(D/2,-3,D/2,3,dim,.8)+box(-27,-6,54,12,'#faf8f2')+txt(0,0,D+' cm',9,ink));
  svg+='<path d="M'+L+' '+D+' A'+r.door+' '+r.door+' 0 0 1 '+H+' '+(D-r.door)+' L'+H+' '+D+' Z" fill="#fffdf6" fill-opacity=".74" stroke="#9e9078" stroke-width="1" stroke-dasharray="3 2"/>'+box(H-2,D-r.door,4,r.door,'#84543a',.6,out())+txt(H-r.door/2,D+21,'Entry',10,ink)+line(H-r.door/2,D+11,H-r.door/2,D-13,ink,1.3)+group(H-r.door/2,D-14,0,'<path d="M-3 5L0 0L3 5" stroke="'+ink+'" stroke-width="1.3" fill="none"/>');
- for(let k of keys)svg+='<g filter="url(#shade)">'+shape(k,set[k])+'</g>';
+ const ds=designOf(set),rug=byId[ds.chosen.rug];
+ if(rug)svg+=box(W*.525-rug.w/2,D*.51-rug.d/2,rug.w,rug.d,ds.tints.rug||rug.tone,2,out('#918675',.8));
+ for(let k of keys)if(!set[k].hidden){
+  let drawing=shape(k,set[k]).replaceAll('url(#oak)',ds.colors[1]).replaceAll('url(#fabric)',furnitureColor(k,ds)).replaceAll('#a23e4e',ds.colors[3]);
+  if(ds.tints[k]||byId[ds.chosen[k]])drawing=drawing.replaceAll(ds.colors[1],furnitureColor(k,ds)).replaceAll('#77837a',furnitureColor(k,ds)).replaceAll('#59625e',furnitureColor(k,ds));
+  svg+='<g filter="url(#shade)">'+drawing+'</g>'
+ };
  svg+=line(W-r.loft,0,W-r.loft,D,ink,.9,'stroke-dasharray="4 3" opacity=".6"');
- if(show){for(let [k,col] of [['sofa',hot],['bed',cool]]){let [x,y]=eye(k,set),[u,v]=screen(set);
+ if(show&&!set.tv.hidden){for(let [k,col] of [['sofa',hot],['bed',cool]]){if(set[k].hidden)continue;let [x,y]=eye(k,set),[u,v]=screen(set);
  svg+=line(x,y,u,v,'white',3.5,'opacity=".88"')+line(x,y,u,v,col,2.2,'stroke-dasharray="5 3"')+dot(x,y,5,'white')+dot(x,y,3.3,col)+dot(u,v,4,'white')+dot(u,v,2.6,ink)}}
  for(let k of keys){
- let p=set[k], [x,y]=center(p), title=({pc:'PC desk',a:'Seat 1',b:'Seat 2',tv:'TV',roll:large?'Chair':'PC chair',table:'Storage',robe:'Wardrobe'})[k]||label(k);
+ if(set[k].hidden)continue;let p=set[k], [x,y]=center(p), title=({pc:'PC desk',a:'Seat 1',b:'Seat 2',tv:'TV',roll:large?'Chair':'PC chair',table:'Storage',robe:'Wardrobe'})[k]||label(k);
  if(k==='tv'){[x,y]=point(p,p.w/2,p.d*(large?.28:.2))}
  if(k==='sofa'){[x,y]=point(p,p.w*.26,p.d*.6)}
  if(k==='pc'){[x,y]=point(p,p.w*.5,p.d*.48)}
@@ -63,6 +69,6 @@ function drawing(set=items,show=true,selected='',interactive=false,large=interac
  svg+=group(x,y,a,box(-tw/2,-th/2,tw,th,'#fffdf7',2.8,'opacity=".96"')+txt(0,-.4,title,sz,ink));
  if(selected===k||bad.has(k))svg+=box(p.x-2,p.y-2,width(p)+4,depth(p)+4,bad.has(k)?'#e4292520':'none',3,out(bad.has(k)?'#bb311e':cool,2.3));
  }
- if(interactive)for(let k of keys){let p=set[k];svg+=box(p.x,p.y,width(p),depth(p),'transparent',2,'class="drag" data-id="'+k+'" aria-label="'+label(k)+'"')}
+ if(interactive)for(let k of keys){if(set[k].hidden)continue;let p=set[k];svg+=box(p.x,p.y,width(p),depth(p),'transparent',2,'class="drag" data-id="'+k+'" aria-label="'+label(k)+'"')}
  return svg+'</svg>'
 }

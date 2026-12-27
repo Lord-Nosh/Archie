@@ -1,40 +1,55 @@
-[![Archie, an offline 3D room planner with three layouts and six views](examples/cover.png)](https://lord-nosh.github.io/Archie/)
+[![Archie Studio · 3D room design and furniture comparison](examples/cover.png)](https://lord-nosh.github.io/Archie/)
 
 <div align="center">
 
-**[Open the live planner](https://lord-nosh.github.io/Archie/)** &nbsp; · &nbsp; [Download Archie.html](https://github.com/Lord-Nosh/Archie/releases/latest/download/Archie.html) &nbsp; · &nbsp; [Copy the prompt](PROMPT.md) &nbsp; · &nbsp; [View the PDF](examples/guide.pdf)
+**[Open Archie Studio](https://lord-nosh.github.io/Archie/)** &nbsp; · &nbsp; [Download Archie.html](https://github.com/Lord-Nosh/Archie/releases/latest/download/Archie.html) &nbsp; · &nbsp; [Copy the Codex prompt](PROMPT.md) &nbsp; · &nbsp; [View the sample PDF](examples/guide.pdf)
 
 </div>
 
-# Archie
+# Archie Studio
 
-Will the footboard block the TV? Can the desk chair roll back without hitting the bed? **Archie lets you check before you lift anything.** Move furniture in a floor plan, then look around from the places you actually use.
+Can you see the TV over your footboard? Will a wider sofa block the door? Try three layouts, look around from your pillow and price the pieces you would change.
 
-The planner runs in a browser as one HTML file. It works offline with no account, installation or API key. The optional [Codex workflow](#use-your-own-room) turns a walkthrough into a customized version.
+**Start in your browser.** No account, API key or installation. Planning, product comparisons and exports work offline. Furniture recognition and visits to shops need a connection.
 
-## Try it in 30 seconds
+## Try your room
 
-1. [Open Archie](https://lord-nosh.github.io/Archie/). Pick **Bed first**, **Sofa first** or **Corner desk**. **Current** shows the starting arrangement.
-2. Select **Floor plan**. Drag the desk chair across the room. A red outline flags furniture overlaps, walls or a blocked door.
-3. Select **Bed** or **Sofa** to see whether the chair blocks the TV. Switch to **3D room** and rotate the cutaway.
-4. Choose **Export → Offline planner** to keep your edits. Open the downloaded file to pick up where you left off.
+1. Choose **[Plan my room](https://lord-nosh.github.io/Archie/)** and select a slow walkthrough. Sweep across all four walls with the lights on. Keep personal details out of the frame.
+2. Review the suggested furniture. Correct missed seats, storage and screens. Enter the measured width and depth in centimetres and choose **Create 3 layouts**.
+3. Check **Measurements** for door and window offsets, furniture sizes and viewing heights. Try **Bed first**, **Sofa first** and **Corner desk**. **Reference** is a fourth editable starting arrangement.
+4. Choose **Floor plan** to drag and turn furniture. Red outlines flag overlaps, walls or the door swing. In **3D room**, drag to orbit, Shift-drag to pan and use +/− to zoom. Click a piece to see replacements.
+5. Use **Export → Offline planner** before closing the page. Reopen that file to resume. Use **PNG** for a single camera view or export all three layouts side by side.
 
-> Edits live in the open page. Export a copy before closing or reloading it.
+> A walkthrough gives Archie colours and an initial furniture list. The three proposals use a rectangular bedroom template with two windows, one entrance and ten available furniture positions. Video does not establish exact scale, door positions or the current layout. Check all dimensions on site. The optional [Codex workflow](#build-a-custom-room-with-codex) covers different walls, openings and inventories.
 
-## Use your own room
+[![Archie Studio showing a rotatable room and five design directions](examples/planner.png)](examples/planner.png)
 
-**With a video or photos**
+## Try a style and compare prices
 
-1. Open **Plan my room** and download `Archie.html` into a new, private folder.
-2. Film a slow sweep from the doorway. Capture every wall, the door swing and both sides of large furniture. Add the video to the folder. Photos from opposite corners work too.
-3. Enter a known measurement and your priorities, then choose **Copy prompt**. You can also use [PROMPT.md](PROMPT.md) directly.
-4. Open the folder in Codex and paste the prompt. Codex needs access to the images or video to adapt the example. Ask it to keep your actual furniture and verify estimated dimensions before moving anything.
+- **Styles** changes the finishes and lighting. Tap a colour to customise it. Compare daylight, sunset and night. **Try 5 matching pieces** applies a coordinated set to the active layout.
+- **Shop** has 33 IKEA India listings. Compare the finish, price, dimensions and revised room total. For example, preview [GLOSTAD](https://www.ikea.com/in/en/p/glostad-2-seat-sofa-knisa-medium-blue-00488821/) or try a [MICKE desk](https://www.ikea.com/in/en/p/micke-desk-black-brown-00354275/). Open the product link to check availability and buy directly from the seller.
+- **Shop → + Add** saves your own product to this project. Paste a public HTTPS link, enter the price and dimensions, choose a similar shape and adjust its colour. The planner does not scrape the store.
+- **List** compares the three subtotals against your budget in ₹. Swap or remove items and download the shopping list with direct links. **Remove all swaps** returns to existing pieces. The public demo starts with a rug, lamp and plant. Video drafts start at ₹0.
 
-If your assistant cannot read video, choose **Make a photo sheet** in the planner. Your browser samples eight views locally. Review the JPG and share it instead of the clip.
+[![Doorway view with the sofa catalogue, prices, dimensions and direct product links](examples/shop.png)](examples/shop.png)
 
-**Without an AI assistant**
+Reference prices are a December 2026 snapshot. Stock, shipping, assembly and local offers can change. Models illustrate placement, finishes and size. A tint previews a custom finish and does not change the linked SKU. The list prices only the selected products. Check what each listing includes, especially bedding, electronics, styling and accessories. No checkout or payment takes place in Archie.
 
-Use **Measurements** to adjust the sample, then position pieces manually. The example uses one rectangular bedroom, two windows, a right-hand door and ten pieces of furniture. Different room shapes, openings or inventories require adapting the template.
+### Design references
+
+| Style | Details to try | Inspiration |
+| --- | --- | --- |
+| Soft Nordic | Light wood, pale linen, restrained colours | [Pinterest on Scandinavian interiors](https://guide.pinterest.com/home-decor/scandinavian-minimalist-interior-design/) |
+| Bombay green | Deep green, warm timber, softly contrasting fabrics | [Architectural Digest India on a Mumbai home](https://www.architecturaldigest.in/gallery/a-mumbai-home-with-wood-and-rattan-bedrooms/) |
+| Mid-century | Walnut, moss and burnt orange | [Pinterest on mid-century colour](https://guide.pinterest.com/home-decor/authentic-mid-century-modern-color-palette/) |
+| After hours | A dark work corner with warm local light | [Reddit · r/battlestations](https://www.reddit.com/r/battlestations/comments/1plwknn/) |
+| Goan retreat | Clay, plaster and botanical accents | [Grazia India’s feature on design accounts](https://www.grazia.co.in/lifestyle/inspiration-to-craft-the-home-of-your-dreams-4963.html) and [Studio MoMo on Instagram](https://www.instagram.com/studio.momo/) |
+
+Archie generates the illustrations from its 3D models. The links credit the design references. Some platforms may require sign-in.
+
+## Build a custom room with Codex
+
+Keep a downloaded copy of Archie and your room media in a private folder. Under **Plan my room**, include measurements and priorities, then copy the [prompt](PROMPT.md) into Codex with that folder open. A separate **Make a photo sheet** option extracts eight views locally for assistants that cannot read video. Review any material before sharing it.
 
 ## One room, three choices
 
@@ -57,9 +72,11 @@ Use **Measurements** to adjust the sample, then position pieces manually. The ex
 
 ### Privacy and limits
 
-The static planner has no analytics, upload service or server-side model. Choosing a video only creates a local frame sheet. Codex interprets the media you choose to share in a separate step. Check frames for faces, screens, documents and addresses. **Keep personal footage, measurements and saved room files out of public repositories and issues.**
+Archie has no accounts, analytics or upload endpoint. On selecting a walkthrough the browser downloads an optional detector runtime from the site and a model from Google Storage (roughly 17 MB in total). Those requests do not contain your video. The browser analyses 16 frames locally. If recognition fails, colour sampling and manual inventory selection are still available. A modern browser with WebGL gives the detailed view. Devices without it get a basic drawing.
 
-All published examples use a fictional room. Estimated dimensions and simplified 3D geometry can differ from reality. Check walking space, cupboard doors, outlets, cable reach and the actual view at eye level.
+The saved HTML contains your plan, sampled colours, product details and budget. It excludes the clip, extracted frames and private notes typed into the prompt. Opening an external link visits the seller or source. Sharing media with Codex is a separate user action. **Keep personal footage, saved files and measurements out of public repositories and issues.**
+
+All published examples are fictional. Verify walking space, cupboard doors, outlets, cable reach and the view at eye level. Rugs and desktop accessories are decorative layers outside the floor collision check.
 
 ## Run or contribute
 
@@ -76,4 +93,4 @@ Browser tests and example generation use Playwright. See [CONTRIBUTING.md](CONTR
 
 If Archie helped you avoid a heavy move, a GitHub star helps other people find it. [Suggest an improvement](https://github.com/Lord-Nosh/Archie/issues/new/choose) using a fictional example.
 
-[MIT license](LICENSE) · Built by [Lord-Nosh](https://github.com/Lord-Nosh)
+[MIT license](LICENSE) · [Third-party notices](vendor/README.md) · Built by [Lord-Nosh](https://github.com/Lord-Nosh)

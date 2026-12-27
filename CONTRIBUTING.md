@@ -29,7 +29,11 @@ If Chrome is already installed, you can set `CHROME_PATH` to the browser executa
 | `src/example.js` | Fictional dimensions, inventory and four placements |
 | `src/model.js` | Coordinate transforms, distances, rotations, overlaps and the door arc |
 | `src/plan.js` | SVG floor plan and labels |
-| `src/render.js` | Software 3D renderer, furniture geometry and cameras |
+| `src/materials.js`, `src/furniture.js`, `src/scene.js` | Procedural meshes, textures, lighting and cameras |
+| `src/render.js` | Basic software fallback for devices without WebGL |
+| `src/design.js`, `src/interact.js`, `src/custom.js` | Styles, shopping, private products and camera interaction |
+| `src/catalog.js`, `src/thumbs.js` | India catalogue, design references and generated illustrations |
+| `src/scan.js`, `src/layouts.js` | On-device detection, colour sampling and placement |
 | `src/ui.js` | Editing, undo, size controls and saved HTML |
 | `src/start.js`, `PROMPT.md` | On-device video sampling and the prompt handoff |
 | `src/report.js`, `src/export.js` | Printable guide, image export and print frame |
@@ -41,4 +45,6 @@ Changing the room shape, door wall or furniture types requires matching changes 
 
 ## Pull requests
 
-Keep the runtime self-contained. Include a small reproducible example or regression test. For visible changes, show the revised view at a desktop and a phone width. Use only fictional rooms and generated test footage. Review staged files before pushing. Check the files even when an ignore rule is present.
+Keep basic planning self-contained. The optional recognition model loads only when someone chooses a walkthrough. Serve the repository over HTTP when testing that path. Other browser tests reject unexpected network requests. For catalogue changes use a new numeric ID, the exact Indian product page, listed outer dimensions in cm, finish and a dated price. Rebuild with `node scripts/build.mjs`, then run `npm run thumbnails` in a WebGL-capable browser and check `npm run examples`. Review the [third-party notices](vendor/README.md) when updating dependencies.
+
+Include a small reproducible example or regression test. For visible changes, show the revised view at a desktop and a phone width. Use only fictional rooms and generated test footage. Review staged files before pushing. Check the files even when an ignore rule is present.

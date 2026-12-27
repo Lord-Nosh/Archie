@@ -1,3 +1,4 @@
+const cleanDocument=document.documentElement.cloneNode(true);
 const symbols={
  plan:'M3 3H21V21H15M11 21H3V3M3 14H10V21M14 3V9H21',
  room:'M12 2L22 7V17L12 22L2 17V7ZM2 7L12 12L22 7M12 12V22',
@@ -17,7 +18,7 @@ for(let k of ['save','measure'])$('#'+k).insertAdjacentHTML('afterbegin',icon(k)
 $('.tabs').innerHTML=ideas.map((t,i)=>'<button data-tab="'+i+'">'+(i<3?'<i>0'+(i+1)+'</i>':'')+t.tab+'</button>').join('');
 $('.views').innerHTML=Object.entries(views).map(([k,n])=>'<button data-view="'+k+'">'+icon(k)+n+'</button>').join('');
 function fit(){
- let width=board.clientWidth, maxH=Math.max(395,Math.min(840,window.innerHeight-318)), ratio=mode==='plan'?(r.w+80)/(r.d+82):mode==='room'?1.5:1.57;
+ let width=board.clientWidth, maxH=Math.max(395,Math.min(840,window.innerHeight-326)), ratio=mode==='plan'?(r.w+80)/(r.d+82):mode==='room'?1.5:1.57;
  let w=window.innerWidth<=905?width:Math.min(width,maxH*ratio);
  if(mode==='plan')w*=zoom;
  board.style.maxHeight=(window.innerWidth<=905?Math.max(width/ratio,370):maxH)+'px';
@@ -26,38 +27,50 @@ function fit(){
 function renderScene(){
  fit();
  if(mode==='plan'){plot.innerHTML=drawing(items,sight,picked,true);return}
- let canvas=document.createElement('canvas');canvas.width=1600;canvas.height=mode==='room'?1067:1019;
+ let canvas=document.createElement('canvas');canvas.width=1320;canvas.height=mode==='room'?880:841;
  canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Modeled view · '+views[mode]);
- plot.replaceChildren(canvas);draw3(canvas,items,mode,rotation,pan)
+ plot.replaceChildren(canvas);draw3(canvas,items,mode,rotation,pan,true)
 }
 
 function details(){
  let i=ideas[active],s=stats(),changed=modified();
- $('#sub').textContent=(JSON.stringify(r)===JSON.stringify(original)?'Sample bedroom':'Edited room')+'  ·  '+r.w+' × '+r.d+' cm  ·  '+feet(r.w)+' × '+feet(r.d);
+ $('#sub').textContent=(model.fromVideo?'My room':JSON.stringify(r)===JSON.stringify(original)?'Sample bedroom':'Edited room')+'  ·  '+r.w+' × '+r.d+' cm  ·  '+feet(r.w)+' × '+feet(r.d);
  $('#details').innerHTML='<p class="eyebrow">'+(changed?'Edited plan · '+i.tab:i.lead)+'</p><h2>'+i.title+'</h2><p class="summary">'+(changed?'The distances and angles below follow your edits. The placement notes describe the original proposal.':i.summary)+'</p><div class="metrics"><div><small>Bed to TV</small><b>'+s.bed+' m</b></div><div><small>Sofa to TV</small><b>'+s.sofa+' m</b></div><div><small>Bed angle</small><b>'+s.angle+'°</b></div></div><h3>'+(active===3?'Room orientation':changed?'Original arrangement':'Where to put everything')+'</h3><ol>'+i.moves.map(n=>'<li>'+n+'</li>').join('')+'</ol><div class="note"><b>'+(active===3?'Before you move':'What to check')+'</b>'+i.check+'</div>';
- let {msg}=collisions();
+ if(model.fromVideo){
+    const nodes=$('#details');
+    nodes.querySelector('h2').textContent=active===3?'Reference draft':i.tab;
+    nodes.querySelector('p.summary').textContent='Based on your reviewed inventory. The positions and openings are suggested. Check the dimensions against the room.';
+    nodes.querySelector('h3').textContent='Current offsets';
+    nodes.querySelector('ol').innerHTML=placementText(items).map(t=>'<li>'+t+'</li>').join('');
+    nodes.querySelector('.note').textContent='Use Shop to show more pieces or remove them. Check the walkway, drawers and doors in person.'
+ }
+ sidebar();let {msg}=collisions();
  $('#status').textContent=msg.slice(0,3).join(' ')+(msg.length>3?' Plus '+(msg.length-3)+' more.':'');
 }
 function drawTools(){
  let bar=$('#tools');
  if(mode==='plan')bar.innerHTML='<div class="row"><span><i class="dash"></i>Bed to TV</span><span><i class="dash sofa"></i>Sofa to TV</span></div><div class="row"><button id="lines" aria-pressed="'+sight+'">'+(sight?'Hide lines':'Show lines')+'</button><button id="out" aria-label="Zoom out" '+(zoom<=1?'disabled':'')+'>−</button><button id="fit" aria-label="Fit plan">'+Math.round(zoom*100)+'%</button><button id="in" aria-label="Zoom in" '+(zoom>=2.5?'disabled':'')+'>+</button></div>';
- else if(mode==='room')bar.innerHTML='<span>Cutaway view · front walls lowered</span><div class="row"><button id="left" aria-label="Rotate left">↶ 90°</button><button id="right" aria-label="Rotate right">↷ 90°</button></div>';
- else bar.innerHTML='<span>'+({bed:'Propped up · eye level '+r.eye+' cm',sofa:'Seated · eye level 112 cm',desk:'At the desk · eye level 122 cm',door:'At the entrance · eye level 156 cm'})[mode]+'</span><div class="row"><button id="left" aria-label="Look left">←</button><button id="middle">'+(['sofa','bed'].includes(mode)?'Face TV':'Center')+'</button><button id="right" aria-label="Look right">→</button></div>';
+ else if(mode==='room')bar.innerHTML='<span>Drag to orbit · Shift + drag to pan · Tap to shop</span><div class="row"><button id="zoomLess" aria-label="Zoom out">−</button><button id="zoomMore" aria-label="Zoom in">+</button><button id="resetCam">Reset</button><button id="shot" title="Save this view at 2560 px">PNG</button><button id="left" aria-label="Rotate left">↶ 90°</button><button id="right" aria-label="Rotate right">↷ 90°</button></div>';
+ else bar.innerHTML='<span>'+({bed:'Propped up · eye level '+r.eye+' cm',sofa:'Seated · eye level 112 cm',desk:'At the desk · eye level 122 cm',door:'At the entrance · eye level 156 cm'})[mode]+'</span><div class="row"><button id="shot" title="Save this view at 2560 px">PNG</button><button id="left" aria-label="Look left">←</button><button id="middle">'+(['sofa','bed'].includes(mode)&&!items.tv.hidden?'Face TV':'Center')+'</button><button id="right" aria-label="Look right">→</button></div>';
 }
 function drawEditor(){
  let edit=$('#edit'),p=items[picked];
  edit.hidden=mode!=='plan';if(edit.hidden)return;
- edit.innerHTML='<div class="row apart"><div class="row editrow"><select id="piece" aria-label="Furniture to move"><option value="">Select furniture</option>'+keys.map(k=>'<option value="'+k+'" '+(k===picked?'selected':'')+'>'+label(k)+'</option>').join('')+'</select><button id="turn" '+(!picked?'disabled':'')+'>'+icon('rotate')+'Turn</button></div><div class="row editrow"><button id="undo" '+(!historyLog.length?'disabled':'')+'>'+icon('undo')+'Undo</button><button id="reset">Reset plan</button></div></div>'+
+ edit.innerHTML='<div class="row apart"><div class="row editrow"><select id="piece" aria-label="Furniture to move"><option value="">Select furniture</option>'+keys.filter(k=>!items[k].hidden).map(k=>'<option value="'+k+'" '+(k===picked?'selected':'')+'>'+label(k)+'</option>').join('')+'</select><button id="turn" '+(!picked?'disabled':'')+'>'+icon('rotate')+'Turn</button></div><div class="row editrow"><button id="undo" '+(!historyLog.length?'disabled':'')+'>'+icon('undo')+'Undo</button><button id="reset">Reset plan</button></div></div>'+
  (p?'<div class="row editrow" style="margin-top:10px"><label>Left <input id="posx" type="number" step="1" value="'+p.x+'"></label><label>Top <input id="posy" type="number" step="1" value="'+p.y+'"></label><small>'+width(p)+' × '+depth(p)+' cm</small></div>':'')+
  '<p class="muted">'+(p?'Offsets in cm from the inside walls. Arrow keys move the piece. R turns it.':'Drag a piece or select it above. Red outlines mark overlaps or blocked doors.')+'</p>'
 }
 function render(focus){
- all('[data-tab]').forEach((b,i)=>b.setAttribute('aria-pressed',i===active));
+ if(picked&&items[picked].hidden)picked='';
+ if(!viewAvailable(mode))mode='room';
+ $('.tabs button:last-child').textContent=model.fromVideo?'Reference':ideas[3].tab;
+ all('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tab===active));
+ all('[data-view]').forEach(b=>b.disabled=!viewAvailable(b.dataset.view));
  all('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===mode));
  renderScene();drawTools();drawEditor();details();if(focus)$('#'+focus)?.focus({preventScroll:true})
 }
 function saveStep(){historyLog.push(clone(model));if(historyLog.length>80)historyLog.shift()}
-function sync(){r=model.r;active=model.active;items=model.sets[active]}
+function sync(){r=model.r;active=model.active;items=model.sets[active];syncProducts()}
 function undo(){if(!historyLog.length)return;model=historyLog.pop();sync();render('undo');notice('Last change undone.')}
 let timer;
 function notice(s){$('#notice').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('#notice').textContent='',3400)}
@@ -67,7 +80,12 @@ function rotatePiece(){
 }
 function resetPlan(){
  saveStep();let fresh=preset(active);
- for(let k of keys)reposition(fresh[k],original,r,items[k].w,items[k].d);
+ for(let k of keys){
+   const p=designOf().originals[k]||items[k];reposition(fresh[k],original,r,p.w,p.d);
+   if(model.fromVideo&&!model.included.includes(k))fresh[k].hidden=true
+ }
+ if(model.fromVideo)arrange(fresh,r);
+ model.designs[active]=makeStyle([0,1,3,0][active]);if(model.fromVideo&&(active===0||active===3))model.designs[active].colors=model.videoColors.slice();
  model.sets[active]=fresh;sync();picked='';render('reset');notice('Positions restored for this plan.')
 }
 function zoomTo(v){
@@ -128,27 +146,31 @@ const groups=[
 ];
 function measurements(){
  let form=$('#sizeForm');
- function number(key,v,min,max,name){return '<input type="number" required step="1" name="'+key+'" min="'+min+'" max="'+max+'" value="'+v+'" aria-label="'+name+' in centimetres">'}
+ function number(key,v,min,max,name){return '<input type="number" required step="any" name="'+key+'" min="'+min+'" max="'+max+'" value="'+v+'" aria-label="'+name+' in centimetres">'}
  form.innerHTML='<div class="row apart"><h2>Measurements</h2><button type="button" id="cancel">Cancel</button></div><p>All sizes in centimetres. These estimates apply to every plan. Use the outer frame of each piece, including the bed.</p>'+
  groups.map(([h,...fields])=>'<h3>'+h+'</h3><div class="grid">'+fields.map(([k,n,min,max])=>'<label>'+n+number(k,r[k],min,max,n)+'</label>').join('')+'</div>').join('')+
- '<h3>Furniture footprints</h3><p>Width runs across the front. Depth runs from back to front, or head to foot for the bed.</p><table><thead><tr><th>Piece</th><th>Width</th><th>Depth</th></tr></thead><tbody>'+keys.map(k=>'<tr><td>'+label(k)+'</td><td>'+number(k+'W',items[k].w,15,340,label(k)+' width')+'</td><td>'+number(k+'D',items[k].d,12,340,label(k)+' depth')+'</td></tr>').join('')+'</tbody></table>'+
+ '<h3>Furniture footprints</h3><p>Width runs across the front. Depth runs from back to front, or head to foot for the bed.</p><table><thead><tr><th>Piece</th><th>Width</th><th>Depth</th></tr></thead><tbody>'+keys.map(k=>'<tr><td>'+label(k)+'</td><td>'+number(k+'W',designOf().originals[k]?.w??items[k].w,15,340,label(k)+' width')+'</td><td>'+number(k+'D',designOf().originals[k]?.d??items[k].d,12,340,label(k)+' depth')+'</td></tr>').join('')+'</tbody></table>'+
  '<div class="actions"><div class="warn" role="alert"></div><div class="row apart"><button type="button" id="start">Original sizes</button><button class="primary" type="submit">Apply to all plans</button></div></div>';
  $('#cancel').onclick=()=>$('#dims').close();
- $('#start').onclick=()=>{for(let k in original)form.elements[k].value=original[k];for(let k of keys){form.elements[k+'W'].value=inventory[k][1];form.elements[k+'D'].value=inventory[k][2]}$('.warn').textContent=''};
+ $('#start').onclick=()=>{for(let k in original)form.elements[k].value=original[k];for(let k of keys){form.elements[k+'W'].value=inventory[k][1];form.elements[k+'D'].value=inventory[k][2]}$('#sizeForm .warn').textContent=''};
  $('#dims').showModal();$('#dims').scrollTop=0
 }
 $('#sizeForm').onsubmit=e=>{
  e.preventDefault();let f=e.target,vals=new FormData(f),next=clone(r);
  for(let k in next)next[k]=+vals.get(k);
- if(next.wa+next.ww>next.w||next.sa+next.sw>next.d||next.inset+next.door>next.w||next.ac+87>next.w){$('.warn').textContent='An opening or the AC extends past the wall. Reduce its offset or width.';return}
- saveStep();for(let set of model.sets)for(let k of keys)reposition(set[k],r,next,+vals.get(k+'W'),+vals.get(k+'D'));
+ if(next.wa+next.ww>next.w||next.sa+next.sw>next.d||next.inset+next.door>next.w||next.ac+87>next.w){$('#sizeForm .warn').textContent='An opening or the AC extends past the wall. Reduce its offset or width.';return}
+ saveStep();for(let set of model.sets)for(let k of keys){
+   const s=designOf(set),p=set[k],w=+vals.get(k+'W'),d=+vals.get(k+'D');
+   if(s.chosen[k]!==undefined) s.originals[k]={...s.originals[k],w,d};
+   reposition(p,r,next,s.chosen[k]!==undefined?p.w:w,s.chosen[k]!==undefined?p.d:d)
+ }
  model.r=next;sync();$('#dims').close();render();let n=model.sets.filter(s=>collisions(s).msg.length).length;
  notice(n?'Sizes applied. Check '+n+' plan'+(n===1?'':'s')+' for red outlines.':'Sizes applied to all four plans.')
 };
 function saveFile(){
- let page=document.documentElement.cloneNode(true);
- for(let q of ['#report','#filmOutput','#promptText','#exportProgress','.tabs','.views','#details','#plot','#edit','#status','#tools','#notice','#sizeForm'])page.querySelector(q).replaceChildren();
- for(let k of ['measure','save'])page.querySelector('#'+k+' svg')?.remove();
+ let page=cleanDocument.cloneNode(true);
+ for(let q of ['#studio','#compareBody','#report','#filmOutput','#promptText','#exportProgress','.tabs','.views','#details','#plot','#edit','#status','#tools','#notice','#sizeForm'])page.querySelector(q).replaceChildren();
+
  page.querySelectorAll('dialog').forEach(d=>d.removeAttribute('open'));
  page.querySelector('#report').removeAttribute('srcdoc');
  page.querySelector('#copied').textContent='';
@@ -158,7 +180,7 @@ function saveFile(){
  page.querySelectorAll('button.choice').forEach(b=>b.disabled=false);
  page.querySelectorAll('video').forEach(v=>v.removeAttribute('src'));
  page.querySelectorAll('textarea').forEach(t=>t.textContent='');
- page.querySelector('#saved').textContent=JSON.stringify(model);
+ page.querySelector('#saved').textContent=JSON.stringify(model).replaceAll('<','\\u003c');
  let url=URL.createObjectURL(new Blob(['<!doctype html>\n'+page.outerHTML],{type:'text/html;charset=utf-8'}));
  let a=document.createElement('a');a.href=url;a.download='Archie.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),20000);
  notice('Your copy includes the current positions and measurements.')

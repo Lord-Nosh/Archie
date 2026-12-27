@@ -32,12 +32,16 @@ withBrowser(async (page,root) => {
       <path d="M32 42V32A10 10 0 0 1 42 42" stroke="#a44922" stroke-width="1.7"/>
     </svg>3D room planner</label>
     <h1>Archie</h1><p>See how the room feels<br>before you move the furniture.</p>
-    <aside>Three layouts &nbsp; / &nbsp; Six views &nbsp; / &nbsp; Works offline</aside></section>`);
+    <aside>Three layouts &nbsp; / &nbsp; Five styles &nbsp; / &nbsp; Shop in ₹</aside></section>`);
   await preview.screenshot({path:path.join(target,'cover.png')});
   await preview.close();
   const png = await page.evaluate(async () => (await comparison()).toDataURL());
   fs.writeFileSync(path.join(target,'comparison.png'), Buffer.from(png.split(',')[1], 'base64'));
   await page.screenshot({path:path.join(target,'planner.png'),fullPage:true});
+  await page.locator('[data-view="door"]').click();
+  await page.locator('[data-studio="shop"]').click();
+  await page.screenshot({path:path.join(target,'shop.png'),fullPage:true});
+  await page.locator('[data-studio="notes"]').click();
   await page.locator('[data-view="plan"]').click();
   await page.screenshot({path:path.join(target,'floor-plan.png'),fullPage:true});
   for (const width of [390,320,1024]) {

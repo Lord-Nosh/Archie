@@ -3,6 +3,7 @@
 <div class="row brand"><svg viewBox="0 0 46 46" fill="none" stroke="#23584e" stroke-width="2.4" aria-hidden="true"><path d="M31 42H4V4H42V42M4 27H16V17H4M29 4V17H42"/><path d="M32 42V32A10 10 0 0 1 42 42" stroke="#a44922" stroke-width="1.7"/></svg><div><h1>Archie</h1><small id="sub"></small></div></div>
 <div class="row"><button id="measure">Measurements</button><button id="save">Export</button><button id="setup" class="primary">Plan my room <span aria-hidden="true">↗</span></button></div>
 </header>
+<div class="row apart topLine"><div class="row"><span id="modeText"></span><span id="undoPhoto" hidden>Video draft · verify sizes</span></div><button id="reverse">↶ Undo</button></div>
 <nav class="tabs row" aria-label="Room layouts"></nav>
 <section class="layout">
 <figure class="sheet">
@@ -12,14 +13,17 @@
 <div id="edit"></div>
 <div id="status" role="status"></div>
 </figure>
-<aside id="details"></aside>
+<div id="rail">
+<nav class="panelTabs" aria-label="Design tools"><button data-studio="style">Styles</button><button data-studio="shop">Shop</button><button data-studio="list">List <span id="basket"></span></button><button data-studio="notes">Plan</button></nav>
+<div id="studio"></div><aside id="details"></aside>
+</div>
 </section>
-<footer><span>Sample bedroom · Model dimensions are estimates. Verify the fit before moving furniture.</span><button id="info">How to use Archie</button><a class="repo" href="https://github.com/Lord-Nosh/Archie" target="_blank" rel="noopener noreferrer">Star on GitHub ↗</a></footer>
+<footer><span>Illustrative models · Check stock, dimensions and finishes at IKEA India. Verify the fit before moving furniture.</span><button id="info">How to use Archie</button><a class="repo" href="https://github.com/Lord-Nosh/Archie" target="_blank" rel="noopener noreferrer">Star on GitHub ↗</a></footer>
 </main>
 <dialog id="dims"><form id="sizeForm"></form></dialog>
 <dialog id="guide"><form method="dialog">
 <div class="row apart"><h2>Reading the room</h2><button>Close</button></div>
-<h3>Start at the door</h3><p>Stand at the bottom right of each plan, looking toward the AC. The wider window is on your left. The dotted line along the right wall marks the shelf above head height. The ceiling fan appears in the interior views when the camera angle allows.</p>
+<h3>Design and shop</h3><p>Pick a style, choose a light and tap a coloured circle to repaint. Click a piece in 3D to see replacements. Each layout has a separate shopping list. Prices in rupees are estimates. Open the direct retailer link to see the actual item and finish.</p><h3>Start at the door</h3><p>Stand at the bottom right of each plan, looking toward the AC. The wider window is on your left. The dotted line along the right wall marks the shelf above head height. The ceiling fan appears in the interior views when the camera angle allows.</p>
 <h3>Check the two viewing positions</h3><p>Teal runs from your pillow to the TV. Orange runs from the sofa to the TV. They show the direction to the screen, even if an object blocks it. Use the Bed and Sofa views to check obstructions. Bed angle means how far you turn from looking straight down the mattress.</p>
 <h3>Use what you have</h3><p>The TV stays on its existing stand and the PC stays on its desk. Seats 1 and 2 are the matching wooden armchairs. The chair by the PC is the rolling desk chair. This example treats the storage table as movable.</p>
 <h3>Adjust the fit</h3><p>Enter your real measurements in centimetres. The same sizes apply to all layouts. Drag in Floor plan, or select a piece and use the arrow keys to move it 1 cm. Hold Shift for 5 cm. R turns it. Left and Top give offsets from the inside of the walls.</p>

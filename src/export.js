@@ -25,14 +25,14 @@ async function comparison() {
     await image.decode();
     const ratio=Math.min(w/image.width,637/image.height);
     g.drawImage(image,x+(w-image.width*ratio)/2,332+(637-image.height*ratio)/2,image.width*ratio,image.height*ratio);
-    text("View from bed    ·    "+s.bed+" m to TV    ·    "+s.angle+"° turn",x,1020,"bold 25px sans-serif","#165f56");
+    text(set.bed.hidden||set.tv.hidden?"Room overview":"View from bed    ·    "+s.bed+" m to TV    ·    "+s.angle+"° turn",x,1020,"bold 25px sans-serif","#165f56");
     const c=document.createElement("canvas");
     c.width=1472;
     c.height=800;
-    draw3(c,set,"bed");
+    draw3(c,set,set.bed.hidden||set.tv.hidden?"room":"bed");
     g.drawImage(c,x,1048,w,400);
     const warning=collisions(set).msg[0];
-    const caption=warning||("Sofa to TV    "+s.sofa+" m");
+    const caption=warning||(looks[model.designs[i].look].name+"    ·    "+rupees(subtotal(model.designs[i]))+(s.sofa==="–"?"":"    ·    Sofa to TV    "+s.sofa+" m"));
     text(caption,x,1500,"25px sans-serif",warning?"#a43d20":"#40564d");
   }
   return canvas;

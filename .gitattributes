@@ -1,3 +1,6 @@
 * text=auto eol=lf
 *.pdf binary
 *.png binary
+*.wasm binary
+vendor/*.js binary
+vendor/*.mjs binary

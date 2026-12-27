@@ -1,14 +1,23 @@
 <dialog id="wizard" aria-labelledby="setupTitle">
   <section class="panel">
     <div class="row apart"><h2 id="setupTitle">Plan my room</h2><button data-dismiss>Close</button></div>
-    <p>Use this example as a starting point. Codex interprets your walkthrough and builds your custom planner.</p>
+    <p>Film one slow sweep of your room. Archie looks for furniture and colours on your device, then suggests three arrangements.</p>
+    <div class="scanBox">
+      <label for="walk">Choose a walkthrough</label>
+      <input id="walk" type="file" accept="video/*">
+      <p class="caption">Your video stays here. Recognition downloads a model from Google and tools from the Archie site (about 17 MB). You can also review the furniture manually.</p>
+      <div id="scanStatus" role="status"></div>
+      <form id="review" hidden></form>
+    </div>
+    <h3>Need a different floor shape or more furniture?</h3>
+    <p>Use the Codex prompt below for a custom build. Only share media you are comfortable sharing with Codex.</p>
     <div class="step">
       <h3>1. Get the planner</h3>
       <p>Save a copy in a new folder. Add a slow video of your room or photos from opposite corners.</p>
       <button id="getFile">Download Archie.html</button>
       <details>
         <summary>Optional · Make a photo sheet from a video</summary>
-        <p>Archie samples eight frames on this device. Review them before sharing. This page does not upload the clip or generate a model from it.</p>
+        <p>Export eight stills on this device. Review them before sharing.</p>
         <input id="clip" type="file" accept="video/*" aria-label="Choose a local walkthrough">
         <div id="filmOutput" role="status"></div>
       </details>
@@ -37,3 +46,26 @@
   </section>
 </dialog>
 <iframe title="Printable layout guide" id="report" aria-hidden="true" tabindex="-1"></iframe>
+
+<dialog id="comparison" aria-labelledby="compareTitle"><section class="panel"><div class="row apart"><h2 id="compareTitle"></h2><button data-dismiss>Close</button></div><div id="compareBody"></div></section></dialog>
+<dialog id="custom" aria-labelledby="customTitle">
+  <form class="panel" id="customForm">
+    <div class="row apart"><h2 id="customTitle">Add a product</h2><button type="button" data-dismiss>Cancel</button></div>
+    <p>Pick a similar shape and enter the dimensions from the product page. Archie uses the chosen model as a visual approximation.</p>
+    <label>Closest shape <select name="shape" id="template"></select></label>
+    <label>Product name <input name="title" type="text" maxlength="48" required placeholder="Name and finish"></label>
+    <label>Public product link <input name="link" type="url" required maxlength="1500" placeholder="https://…"></label>
+    <div class="grid">
+      <label>Price ₹ <input name="price" type="number" min="1" max="99999999" required></label>
+      <label>Colour <input name="tone" type="color"></label>
+    </div>
+    <div class="grid">
+      <label>Width (cm)<input name="w" type="number" step="0.1" required></label>
+      <label>Depth (cm)<input name="d" type="number" step="0.1" required></label>
+      <label>Height (cm)<input name="h" type="number" step="0.1" required></label>
+    </div>
+    <p>Stored only in this project and its exported HTML. Use a public link without account or order details.</p>
+    <div role="alert" id="customAlert"></div>
+    <button class="primary" type="submit">Add and try in room</button>
+  </form>
+</dialog>

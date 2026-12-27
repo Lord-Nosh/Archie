@@ -1,5 +1,5 @@
 // Room coordinates in centimetres. A depth buffer keeps obstructions in front of the TV.
-function draw3(canvas,set,view,turn=0,look=0){
+function fallback3(canvas,set,view,turn=0,look=0){
  const W=r.w,D=r.d,H=282, A=canvas.width,B=canvas.height, ortho=view==='room';
  const ctx=canvas.getContext('2d'),buf=ctx.createImageData(A,B),data=new Uint32Array(buf.data.buffer),zbuf=new Float32Array(A*B);
  data.fill(0xfff2f8fa);
@@ -12,7 +12,7 @@ function draw3(canvas,set,view,turn=0,look=0){
  el=Math.atan2(at[2]-cam[2],Math.hypot(at[1]-cam[1],at[0]-cam[0])),ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el);
  let scale=Math.min(A/(Math.abs(sa)*W+Math.abs(ca)*D+75),B/((Math.abs(ca)*W+Math.abs(sa)*D)*Math.abs(se)+200*ce+19));
  let focus=A/(2*Math.tan((view==='door'?91:view==='desk'?78:67)*Math.PI/360));
- const shadowList=keys.map(k=>rectOf(set[k]));
+ const shadowList=keys.filter(k=>!set[k].hidden).map(k=>rectOf(set[k]));
  function project([x,y,z]){
   let u=x-cam[0],v=y-cam[1],h=z-cam[2],a=ca*u+sa*v;
   return [-sa*u+ca*v,ce*h-se*a,ce*a+se*h]
@@ -66,7 +66,7 @@ function draw3(canvas,set,view,turn=0,look=0){
  face(top,c,1.045);face(bottom,c,.68)
  }
  let seed=723,rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
- const wood='8c4e34',walnut='663a2c',pine='b97b50',ink='273135',brass='e2b279',white='f9f4e6';
+ const palette=designOf(set).colors.map(c=>c.slice(1)),wood=palette[1],walnut='663a2c',pine=wood,ink='273135',brass='e2b279',white='f9f4e6';
  block(-6,-6,-10,W+12,D+12,9,'907960');
  for(let i=0;i<W;i+=5)for(let j=0;j<D;j+=5){
  let x=i+2.5,y=j+2.5,shade=1,daylight=.065*Math.exp(-((x/175)**2+((y-r.sa-60)/95)**2))+.07*Math.exp(-(((x-r.wa-36)/108)**2+(y/146)**2));
@@ -77,7 +77,7 @@ function draw3(canvas,set,view,turn=0,look=0){
  for(let i=50;i<W;i+=50)block(i,0,.01,.27,D,.02,'bda991');
  for(let i=50;i<D;i+=50)block(0,i,.01,W,.27,.02,'bda991');
  for(let i=0;i<2300;i++){let x=rand()*W,y=rand()*D,q=rand()*.7+.15;face([[x,y,.08],[x+q,y,.08],[x,y+q,.08]],rand()>.43?'bba78e':'ece1ce')}
- const wallCol=['fff2d7','efe1c4','f6e9d0','fff5db'];
+ const wallCol=Array(4).fill(palette[0]);
  for(let q=0;q<4;q++){
  let len=q%2?D:W;
  let full=!ortho||[sa<0,ca>0,sa>0,ca<0][q];
@@ -111,7 +111,7 @@ function draw3(canvas,set,view,turn=0,look=0){
  rotationQ=0;tr=(x,y,z)=>[x,y,z];
  if(!ortho){block(0,0,H,W,D,4,'fff9ec');block(W/2-2,D/2-2,H-36,4,4,36,ink);
  for(let i=0;i<3;i++){let t=i*2.094,co=Math.cos(t),si=Math.sin(t);tr=(x,y,z)=>[W/2+x*co-y*si,D/2+y*co+x*si,z];block(-5,-6,H-38,66,12,2,'4d3b30');block(-8,-8,H-41,16,16,8,'463529',2)}}
- for(let id of keys){
+ for(let id of keys){if(set[id].hidden)continue;
  let p=set[id],w=inventory[id][1],d=inventory[id][2],a=p.w/w,b=p.d/d;rotationQ=p.q;
  tr=(u,v,z)=>[...point(p,u*a,v*b),z];
  let legs=(h,col=walnut,t=4,pad=2)=>{for(let u of [pad,w-t-pad])for(let v of [pad,d-t-pad])block(u,v,0,t,t,h,col)};
